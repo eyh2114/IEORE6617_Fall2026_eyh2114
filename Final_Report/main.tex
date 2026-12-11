@@ -1,0 +1,40 @@
+\documentclass{article}
+
+% NeurIPS 2026 style: the official file from neurips.cc, unmodified.
+% [preprint]: author names shown, footer "Preprint.", no line numbers.
+% Without an option the style gives the anonymous, line-numbered submission copy.
+\usepackage[preprint]{neurips_2026}
+
+\input{preamble}
+\input{notation}
+
+\title{TITLE}
+
+\author{%
+  AUTHOR \\
+  Columbia University \\
+}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/background}
+\input{sections/methodology}
+\input{sections/experimental_setup}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{appendix/mathematical_derivations}
+\input{appendix/calibration}
+\input{appendix/additional_experiments}
+
+\end{document}
