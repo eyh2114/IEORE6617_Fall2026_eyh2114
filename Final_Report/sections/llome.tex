@@ -25,7 +25,7 @@ where $c$ is the number of motifs and $h_i(x)\in[0,1]$ is the quantized match sc
 Throughout all our experiments, we use the benchmark configuration as described in Chen et al.~\cite{chen2024llome} of $\mathrm{Ehr}(32,32)$-$4$-$4$-$4$, corresponding to a sequence length of 32, an alphabet of 32 elements, four motifs of length four, and a quantization parameter $q=4$. The unconstrained search space contains $32^{32}\approx 1.46\times10^{48}$ possible sequences, and the function is constructed so that a feasible global optimum with fitness $1$ exists. We use one development Ehrlich function instance for method development and hyperparameter calibration and five independently generated instances for out-of-sample evaluation.
 
 \subsection{Genetic Algorithm Initialization}
-\label{sec:sft}
+\label{sec:ga}
 
 Following Chen et al.~\cite{chen2024llome}, we initialize the optimization process using a genetic algorithm (GA) to construct an archive of oracle-labeled sequences. This initial population consists of copies of a single feasible sequence sampled from the Ehrlich function's Markov transition matrix. At each generation, sequences are selected by fitness, and random mutations are then applied to the entire population.
 
@@ -33,7 +33,8 @@ We retain the original LLOME hyperparameters: generations of 1,000 sequences, 10
 
 Although this procedure produces 10,000 population evaluations, the low mutation probability results in significant duplication. On our development Ehrlich instance, the set contains 1,059 distinct sequences, of which 618 are feasible, with the best fitness in the first generation at 0.046875 which increases to 0.09375 at the last generation.
 
-\subsection {Supervised Warm Start}
+\subsection{Supervised Warm Start}
+\label{sec:sft}
 Following the PropEn methodology~\cite{tagasovska2024propen}, we construct training pairs $(x,y)$ from neighboring sequences in the GA archive, where $f(y)>f(x)$. We keep LLOME's nearest-neighbor limit of 30 and normalized Hamming distance threshold of 0.25. Pairs with infeasible inputs are limited to approximately 10\% of the dataset. The resulting dataset contains 1,650 pairs, split into training and validation sets.
 
 The language model is then trained to generate improved sequences with higher fitness when given a lower-fitness counterpart using the supervised objective
@@ -45,7 +46,7 @@ The language model is then trained to generate improved sequences with higher fi
     \left[\log\pi_{\theta}(y\mid x)\right].
 \end{equation}
 
-where $\mathcal{P}$ is training pair dataset. We retain LLOME's original prompting format and compute the cross-entropy loss only over the target sequence tokens. Our primary model configuration uses Pythia-160M with LoRA, trained for one epoch using AdamW with a learning rate of $10^{-4}$ and a batch size of 16. The resulting SFT model checkpoint and GA archive provide a common warm start for subsequent MargE and ES experiments.
+where $\mathcal{P}$ is the training pair dataset. We retain LLOME's original prompting format and compute the cross-entropy loss only over the target sequence tokens. Our primary model configuration uses Pythia-160M with LoRA, trained for one epoch using AdamW with a learning rate of $10^{-4}$ and a batch size of 16. The resulting SFT model checkpoint and GA archive provide a common warm start for subsequent MargE and ES experiments.
 
 \subsection{Model Architecture and Parameter-Efficient Fine-Tuning}
 \label{sec:lora}
@@ -59,7 +60,7 @@ Pythia-1B, and employ Low-Rank Adaptation
 (LoRA)~\cite{hu2022lora} for parameter-efficient fine-tuning.
 
 LoRA parameterizes the update to a pretrained weight matrix 
-\$W_0
+$W_0 \in \mathbb{R}^{d_{\mathrm{out}}\times d_{\mathrm{in}}}$
 as the product of two low-rank matrices:
 
 \begin{equation}
@@ -137,7 +138,7 @@ objective. The updated model is then used for the next
 round of sequence refinement. 
 
 The outer-loop procedure described above corresponds 
-to our implementation of LLOME-MargE. Our ES framework is modified to accommodate the black box optimization process, and these modifications will be detailed in Section~\ref{sec:es}.
+to our implementation of LLOME-MargE.
 
 \paragraph{Elite Selection and Archive Management.}
 In addition to the original LLOME approach of selecting 
@@ -238,3 +239,9 @@ it is still a gradient-based optimization method using
 a differentiable objective constructed from 
 offline data. In contrast, our ES methodology directly 
 optimizes the expected reward of newly generated sequences.
+
+In our subsequent ES methodology, we retain the iterative 
+refinement and archive management mechanisms but modify 
+the outer loop to optimize model parameters through 
+direct reward evaluations of perturbed models. This 
+modified framework is described in Section~\ref{sec:es}.
