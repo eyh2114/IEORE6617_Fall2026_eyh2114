@@ -1,7 +1,7 @@
 \section{LLOME Framework and Experimental Overview}
 \label{sec:llome}
 
-Our experimental framework closely follows the methodology established by Chen et al.~\cite{chen2024llome}, with adaptations to accommodate smaller language models and parameter-efficient fine-tuning using LoRA. Where appropriate, we directly borrow code from the authors' publicly available repository for their subsequent publication~\cite{chen2025generalists}, particularly for the Ehrlich functions, genetic algorithm initialization, MargE training, and iterative sequence refinement. Several modifications to the original framework, including training configurations, decoding strategies, and candidate selection, are informed by empirical findings during our preliminary experiments. Our adapted framework provides a common experimental setting for evaluating gradient-based MargE and our proposed evolution strategies.
+Our experimental framework closely follows the methodology established by \citet{chen2024llome}, with adaptations to accommodate smaller language models and parameter-efficient fine-tuning using LoRA. We re-implemented and replicated the Ehrlich functions, genetic algorithm initialization, MargE training, and iterative sequence refinement from the authors' publicly available repository for their subsequent publication~\citep{chen2025generalists}. Several modifications to the original framework, including training configurations, decoding strategies, and candidate selection, are informed by empirical findings during our preliminary experiments. Our adapted framework provides a common experimental setting for evaluating gradient-based MargE and our proposed evolution strategies.
 
 \subsection{Constrained Sequence Optimization and Ehrlich Functions}
 \label{sec:ehrlich}
@@ -12,9 +12,9 @@ Consider a discrete sequence space $\mathcal{X}=\mathcal{V}^{L}$, where $\mathca
     x^\star \in \arg\max_{x\in\mathcal{F}} f(x)
 \end{equation}
 
-under a limited budget of oracle evaluations. Following LLOME~\cite{chen2024llome}, we approach this problem by learning a conditional sequence-editing policy $\pi_\theta(y\mid x)$, which generates candidate sequences $y$ with the objective of improving upon the fitness of an input sequence $x$.
+under a limited budget of oracle evaluations. Following LLOME~\citep{chen2024llome}, we approach this problem by learning a conditional sequence-editing policy $\pi_\theta(y\mid x)$, which generates candidate sequences $y$ with the objective of improving upon the fitness of an input sequence $x$.
 
-We adopt Ehrlich functions for representing the sequence fitness function as introduced by Chen et al.~\cite{chen2024llome}. Ehrlich functions capture several characteristics of biophysical sequence optimization. Sequence feasibility is determined by a Markov transition matrix, fitness is determined by the presence of predefined motifs, each consisting of a particular arrangement of sequence elements with prescribed spacings. For a feasible sequence $x$, the overall fitness is defined as the product of its individual motif scores:
+We adopt Ehrlich functions for representing the sequence fitness function as introduced by \citet{chen2024llome}. Ehrlich functions capture several characteristics of biophysical sequence optimization. Sequence feasibility is determined by a Markov transition matrix, fitness is determined by the presence of predefined motifs, each consisting of a particular arrangement of sequence elements with prescribed spacings. For a feasible sequence $x$, the overall fitness is defined as the product of its individual motif scores:
 
 \begin{equation}
     f(x)=\prod_{i=1}^{c}h_{i}(x).
@@ -22,20 +22,20 @@ We adopt Ehrlich functions for representing the sequence fitness function as int
 
 where $c$ is the number of motifs and $h_i(x)\in[0,1]$ is the quantized match score for motif $i$. Infeasible sequences are assigned a fitness of $-\infty$. The multiplicative formulation produces non-additive interactions between motif contributions, while quantization produces a discrete fitness landscape.
 
-Throughout all our experiments, we use the benchmark configuration as described in Chen et al.~\cite{chen2024llome} of $\mathrm{Ehr}(32,32)$-$4$-$4$-$4$, corresponding to a sequence length of 32, an alphabet of 32 elements, four motifs of length four, and a quantization parameter $q=4$. The unconstrained search space contains $32^{32}\approx 1.46\times10^{48}$ possible sequences, and the function is constructed so that a feasible global optimum with fitness $1$ exists. We use one development Ehrlich function instance for method development and hyperparameter calibration and five independently generated instances for out-of-sample evaluation.
+Throughout all our experiments, we use the benchmark configuration as described in \citet{chen2024llome} of $\mathrm{Ehr}(32,32)$-$4$-$4$-$4$, corresponding to a sequence length of 32, an alphabet of 32 elements, four motifs of length four, and a quantization parameter $q=4$. The unconstrained search space contains $32^{32}\approx 1.46\times10^{48}$ possible sequences, and the function is constructed so that a feasible global optimum with fitness $1$ exists. We use one development Ehrlich function instance for method development and hyperparameter calibration and five independently generated instances for out-of-sample evaluation.
 
 \subsection{Genetic Algorithm Initialization}
 \label{sec:ga}
 
-Following Chen et al.~\cite{chen2024llome}, we initialize the optimization process using a genetic algorithm (GA) to construct an archive of oracle-labeled sequences. This initial population consists of copies of a single feasible sequence sampled from the Ehrlich function's Markov transition matrix. At each generation, sequences are selected by fitness, and random mutations are then applied to the entire population.
+Following \citet{chen2024llome}, we initialize the optimization process using a genetic algorithm (GA) to construct an archive of oracle-labeled sequences. This initial population consists of copies of a single feasible sequence sampled from the Ehrlich function's Markov transition matrix. At each generation, sequences are selected by fitness, and random mutations are then applied to the entire population.
 
-We retain the original LLOME hyperparameters: generations of 1,000 sequences, 10 generations, a per-position mutation probability of 0.005, a recombination probability of 0.0882, and a survival quantile of 0.1. Our implementation is adapted directly from the authors' code and verified to reproduce identical populations under matched initialization and random seeds.
+We retain the original LLOME hyperparameters: generations of 1,000 sequences, 10 generations, a per-position mutation probability of 0.005, a recombination probability of 0.0882, and a survival quantile of 0.1. We re-implemented and replicated the authors' genetic algorithm, and our implementation produces populations identical to those of the original code under matched initialization and random seeds.
 
 Although this procedure produces 10,000 population evaluations, the low mutation probability results in significant duplication. On our development Ehrlich instance, the set contains 1,059 distinct sequences, of which 618 are feasible, with the best fitness in the first generation at 0.046875 which increases to 0.09375 at the last generation.
 
 \subsection{Supervised Warm Start}
 \label{sec:sft}
-Following the PropEn methodology~\cite{tagasovska2024propen}, we construct training pairs $(x,y)$ from neighboring sequences in the GA archive, where $f(y)>f(x)$. We keep LLOME's nearest-neighbor limit of 30 and normalized Hamming distance threshold of 0.25. Pairs with infeasible inputs are limited to approximately 10\% of the dataset. The resulting dataset contains 1,650 pairs, split into training and validation sets.
+Following the PropEn methodology~\citep{tagasovska2024propen}, we construct training pairs $(x,y)$ from neighboring sequences in the GA archive, where $f(y)>f(x)$. We keep LLOME's nearest-neighbor limit of 30 and normalized Hamming distance threshold of 0.25. Pairs with infeasible inputs are limited to approximately 10\% of the dataset. The resulting dataset contains 1,650 pairs, split into training and validation sets.
 
 The language model is then trained to generate improved sequences with higher fitness when given a lower-fitness counterpart using the supervised objective
 
@@ -53,11 +53,11 @@ where $\mathcal{P}$ is the training pair dataset. We retain LLOME's original pro
 
 The original LLOME experiments employ full fine-tuning of 
 Pythia-2.8B, a decoder-only autoregressive language model from 
-the Pythia family~\cite{biderman2023pythia}. Due to our 
+the Pythia family~\citep{biderman2023pythia}. Due to our
 computational constraints, we investigate smaller models from 
 the same family, including Pythia-160M, Pythia-410M, and 
 Pythia-1B, and employ Low-Rank Adaptation 
-(LoRA)~\cite{hu2022lora} for parameter-efficient fine-tuning.
+(LoRA)~\citep{hu2022lora} for parameter-efficient fine-tuning.
 
 LoRA parameterizes the update to a pretrained weight matrix 
 $W_0 \in \mathbb{R}^{d_{\mathrm{out}}\times d_{\mathrm{in}}}$
@@ -95,8 +95,8 @@ parameterizations in Section~\ref{sec:es_parameterization}.
 \subsection{Iterative Sequence Optimization}
 \label{sec:iterative_optimization}
 
-Following the bi-level optimization framework proposed by 
-Chen et al.~\cite{chen2024llome}, we alternate between an 
+Following the bi-level optimization framework proposed by
+\citet{chen2024llome}, we alternate between an 
 inner loop of oracle-free sequence refinement and an outer 
 loop of oracle evaluation and model parameter updates. 
 Starting from the GA archive and the supervised fine-tuned 
@@ -105,7 +105,7 @@ acquires fitness evaluations, and uses those to update the model to
 guide it towards higher-fitness regions.
 
 \paragraph{Inner Loop: Iterative Refinement.}
-Following Algorithm 3 of Chen et al.~\cite{chen2024llome},
+Following Algorithm 3 of \citet{chen2024llome},
 the language model iteratively generates and refines 
 candidate sequences without access to the oracle function.
 At each refinement step, we generate candidate edits
@@ -161,8 +161,8 @@ replacing gradient-based MargE training with black box optimization.
 Unlike SFT, which learns from higher-fitness target sequences 
 without explicitly rewarding the magnitude of improvement, 
 Margin-Aligned Expectation (MargE) incorporates the reward 
-margin into the training objective. Following 
-Chen et al.~\cite{chen2024llome}, we define the reward as
+margin into the training objective. Following
+\citet{chen2024llome}, we define the reward as
 
 \begin{equation}
     r(x,y) = \max\{0, f_{\mathrm{eff}}(y) - f_{\mathrm{eff}}(x)\},
@@ -195,7 +195,7 @@ $\pi^{*}$ is a Boltzmann distribution over rewards:
 \end{equation}
 
 We also use the self-normalized importance sampling formulation 
-given in Equation 32 of Chen et al.~\cite{chen2024llome}. 
+given in Equation 32 of \citet{chen2024llome}.
 For a training batch $\mathcal{B}$ of size $B$, the 
 empirical objective is
 
