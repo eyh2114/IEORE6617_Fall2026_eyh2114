@@ -157,10 +157,11 @@ replacing gradient-based MargE training with black box optimization.
 
 \subsection{Margin-Aligned Expectation (MargE)}
 \label{sec:marge}
-
+We utilize MargE as our primary gradient-based baseline 
+because ~\cite{chen2024llome} found it to have teh strongest optimization performance among the LLOME variants on their original benchmark.
 Unlike SFT, which learns from higher-fitness target sequences 
 without explicitly rewarding the magnitude of improvement, 
-Margin-Aligned Expectation (MargE) incorporates the reward 
+MargE incorporates the reward 
 margin into the training objective. Following
 \citet{chen2024llome}, we define the reward as
 

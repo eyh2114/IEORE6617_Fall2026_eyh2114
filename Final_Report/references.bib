@@ -1,38 +1,153 @@
+% References for the Introduction, LLOME, and draft Related Work sections.
+% Standard BibTeX entries for use with natbib and plainnat.
+% The 2024 LLOME preprint and 2025 ICML article are kept separate intentionally.
+
 @article{chen2024llome,
-  title   = {{LLMs} are Highly-Constrained Biophysical Sequence Optimizers},
   author  = {Chen, Angelica and Stanton, Samuel D. and Alberstein, Robert G. and Watkins, Andrew M. and Bonneau, Richard and Gligorijevi{\'c}, Vladimir and Cho, Kyunghyun and Frey, Nathan C.},
+  title   = {{LLMs} are Highly-Constrained Biophysical Sequence Optimizers},
   journal = {arXiv preprint arXiv:2410.22296},
-  year    = {2024}
+  year    = {2024},
+  url     = {https://arxiv.org/abs/2410.22296v1}
+}
+
+@inproceedings{chen2025generalists,
+  author    = {Chen, Angelica and Stanton, Samuel Don and Ding, Frances and Alberstein, Robert G. and Watkins, Andrew Martin and Bonneau, Richard and Gligorijevic, Vladimir and Cho, Kyunghyun and Frey, Nathan C.},
+  title     = {Generalists vs. Specialists: Evaluating {LLMs} on Highly-Constrained Biophysical Sequence Optimization Tasks},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
+  pages     = {9029--9072},
+  publisher = {PMLR},
+  year      = {2025},
+  url       = {https://proceedings.mlr.press/v267/chen25bg.html}
+}
+
+@inproceedings{tagasovska2024propen,
+  author    = {Tagasovska, Nata{\v{s}}a and Gligorijevi{\'c}, Vladimir and Cho, Kyunghyun and Loukas, Andreas},
+  title     = {Implicitly Guided Design with {PropEn}: Match Your Data to Follow the Gradient},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {37},
+  year      = {2024},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2024/hash/3f54333743f508c891eaa4c8734d5235-Abstract-Conference.html}
 }
 
 @article{salimans2017evolution,
-  title   = {Evolution Strategies as a Scalable Alternative to Reinforcement Learning},
   author  = {Salimans, Tim and Ho, Jonathan and Chen, Xi and Sidor, Szymon and Sutskever, Ilya},
+  title   = {Evolution Strategies as a Scalable Alternative to Reinforcement Learning},
   journal = {arXiv preprint arXiv:1703.03864},
-  year    = {2017}
+  year    = {2017},
+  url     = {https://arxiv.org/abs/1703.03864}
 }
 
 @inproceedings{malladi2023mezo,
-  title     = {Fine-Tuning Language Models with Just Forward Passes},
   author    = {Malladi, Sadhika and Gao, Tianyu and Nichani, Eshaan and Damian, Alex and Lee, Jason D. and Chen, Danqi and Arora, Sanjeev},
+  title     = {Fine-Tuning Language Models with Just Forward Passes},
   booktitle = {Advances in Neural Information Processing Systems},
   volume    = {36},
-  year      = {2023}
+  year      = {2023},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2023/hash/a627810151be4d13f907ac898ff7e948-Abstract-Conference.html}
 }
 
 @inproceedings{hu2022lora,
-  title     = {{LoRA}: Low-Rank Adaptation of Large Language Models},
   author    = {Hu, Edward J. and Shen, Yelong and Wallis, Phillip and Allen-Zhu, Zeyuan and Li, Yuanzhi and Wang, Shean and Wang, Lu and Chen, Weizhu},
+  title     = {{LoRA}: Low-Rank Adaptation of Large Language Models},
   booktitle = {International Conference on Learning Representations},
-  year      = {2022}
+  year      = {2022},
+  url       = {https://openreview.net/forum?id=nZeVKeeFYf9}
 }
 
 @inproceedings{biderman2023pythia,
-  title     = {Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling},
-  author    = {Biderman, Stella and Schoelkopf, Hailey and Anthony, Quentin and Bradley, Herbie and O'Brien, Kyle and Hallahan, Eric and Khan, Mohammad Aflah and Purohit, Shivanshu and Prashanth, USVSN Sai and Raff, Edward and Skowron, Aviya and Sutawika, Lintang and van der Wal, Oskar},
+  author    = {Biderman, Stella and Schoelkopf, Hailey and Anthony, Quentin Gregory and Bradley, Herbie and O'Brien, Kyle and Hallahan, Eric and Khan, Mohammad Aflah and Purohit, Shivanshu and Prashanth, Usvsn Sai and Raff, Edward and Skowron, Aviya and Sutawika, Lintang and Van Der Wal, Oskar},
+  title     = {{Pythia}: A Suite for Analyzing Large Language Models Across Training and Scaling},
   booktitle = {Proceedings of the 40th International Conference on Machine Learning},
   series    = {Proceedings of Machine Learning Research},
   volume    = {202},
   pages     = {2397--2430},
-  year      = {2023}
+  publisher = {PMLR},
+  year      = {2023},
+  url       = {https://proceedings.mlr.press/v202/biderman23a.html}
+}
+
+% Additional references from our earlier Related Work draft.
+
+@article{nesterov2017random,
+  author  = {Nesterov, Yurii and Spokoiny, Vladimir},
+  title   = {Random Gradient-Free Minimization of Convex Functions},
+  journal = {Foundations of Computational Mathematics},
+  volume  = {17},
+  number  = {2},
+  pages   = {527--566},
+  year    = {2017},
+  doi     = {10.1007/s10208-015-9296-2}
+}
+
+@inproceedings{choromanski2018structured,
+  author    = {Choromanski, Krzysztof and Rowland, Mark and Sindhwani, Vikas and Turner, Richard and Weller, Adrian},
+  title     = {Structured Evolution with Compact Architectures for Scalable Policy Optimization},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {80},
+  pages     = {970--978},
+  publisher = {PMLR},
+  year      = {2018},
+  url       = {https://proceedings.mlr.press/v80/choromanski18a.html}
+}
+
+@article{hansen2001completely,
+  author  = {Hansen, Nikolaus and Ostermeier, Andreas},
+  title   = {Completely Derandomized Self-Adaptation in Evolution Strategies},
+  journal = {Evolutionary Computation},
+  volume  = {9},
+  number  = {2},
+  pages   = {159--195},
+  year    = {2001},
+  doi     = {10.1162/106365601750190398}
+}
+
+@article{sehnke2010pgpe,
+  author  = {Sehnke, Frank and Osendorfer, Christian and R{\"u}ckstie{\ss}, Thomas and Graves, Alex and Peters, Jan and Schmidhuber, J{\"u}rgen},
+  title   = {Parameter-Exploring Policy Gradients},
+  journal = {Neural Networks},
+  volume  = {23},
+  number  = {4},
+  pages   = {551--559},
+  year    = {2010},
+  doi     = {10.1016/j.neunet.2009.12.004}
+}
+
+@article{wierstra2014nes,
+  author  = {Wierstra, Daan and Schaul, Tom and Glasmachers, Tobias and Sun, Yi and Peters, Jan and Schmidhuber, J{\"u}rgen},
+  title   = {Natural Evolution Strategies},
+  journal = {Journal of Machine Learning Research},
+  volume  = {15},
+  pages   = {949--980},
+  year    = {2014},
+  url     = {https://www.jmlr.org/papers/v15/wierstra14a.html}
+}
+
+@inproceedings{korotyshova2026essa,
+  author    = {Korotyshova, Daria and Shaposhnikov, Boris and Malakhov, Alexey and Khokhulin, Alexey and Surnachev, Nikita and Ovcharenko, Kirill and Bredis, George and Gorbatovski, Alexey and Sinii, Viacheslav and Gavrilov, Daniil},
+  title     = {{ESSA}: Evolutionary Strategies for Scalable Alignment},
+  booktitle = {Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing},
+  pages     = {50104--50142},
+  publisher = {Association for Computational Linguistics},
+  address   = {Budapest, Hungary},
+  year      = {2026},
+  url       = {https://aclanthology.org/2026.emnlp-main.2204/}
+}
+
+@inproceedings{sun2025transformersquared,
+  author    = {Sun, Qi and Cetin, Edoardo and Tang, Yujin},
+  title     = {Transformer-Squared: Self-Adaptive {LLMs}},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2025},
+  url       = {https://arxiv.org/abs/2501.06252}
+}
+
+@article{tian2026spectralsurgery,
+  author  = {Tian, Zailong and Chen, Yanzhe and Han, Zhuoheng and Liao, Lizi},
+  title   = {Spectral Surgery: Training-Free Refinement of {LoRA} via Gradient-Guided Singular Value Reweighting},
+  journal = {arXiv preprint arXiv:2603.03995},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2603.03995}
 }
