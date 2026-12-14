@@ -276,7 +276,7 @@ parameterizations, $q(\delta)$ is independent of the
 current search mean.
 
 To compare exploration magnitudes across parameterizations,
-we choose $\sigma$ so that the root-mean-square effective-weight
+we choose $\sigma$ so that the RMS effective-weight
 displacement of a perturbation matches a common target $q^\ast$:
 \begin{equation}
     q_{\mathrm{RMS}}(\sigma) =
@@ -287,15 +287,11 @@ displacement of a perturbation matches a common target $q^\ast$:
     = q^\ast.
     \label{eq:sigma_matching}
 \end{equation}
-For both ProductSVD parameterizations, whose rank-one directions
-are orthogonal, this gives $\sigma = q^\ast$. For rank-component
-scaling, whose components are not exactly orthogonal, it gives
-$\sigma \approx 1.028\,q^\ast$ for the Pythia-160M SFT adapter.
+
 Matching this quantity across parameterizations controls
 the expected squared effective-weight displacement
 while preserving the Gaussian distribution of individual
-perturbations; individual perturbations are not rescaled,
-so the realized displacement varies between draws.
+perturbations.
 
 \paragraph{Effective-Weight Update Normalization.}
 While our initial ES experiments normalize gradient
@@ -348,9 +344,7 @@ Each optimization round consists of the following stages:
 
 \begin{enumerate}
     \item \textbf{Prompt selection.}
-    Select a panel of feasible input sequences from the archive,
-    stratified across sequences from the most recent refinement,
-    outputs of the most recent population and mean evaluations,
+    Select a panel of feasible input sequences from the archive, spanning sequences from the most recent refinement, outputs of the most recent population and mean evaluations,
     and historical observations. After our first iterative
     experiments, most panel slots are reserved for prompts with
     a strictly fitter feasible archive sequence within a small
@@ -380,8 +374,7 @@ Each optimization round consists of the following stages:
 
     \item \textbf{Sequence refinement.}
     Select elite seed sequences from the archive and from this
-    round's scored mean and population outputs, by fitness first
-    and Hamming diversity among sequences of equal fitness, and
+    round's scored mean and population outputs, and
     perform the oracle-free iterative refinement procedure using
     the updated mean model. A uniform random sample of at most
     2,000 distinct parseable refinement candidates is then scored
@@ -397,7 +390,7 @@ The ES population both provides reward
 feedback for the black-box optimization and also generates candidate
 sequences that enter the search archive. This introduces an
 additional source of exploration beyond the original LLOME
-refinement procedure, but also incurs additional generation and
+inner loop procedure, but also incurs additional generation and
 oracle-evaluation costs. In practice, the population mainly supplies
 reward feedback: nearly all new best sequences in our iterative
 runs were found by the refinement step rather than by the

@@ -1,2 +1,85 @@
-\section{Experimental Setup}
+\section{Experimental Design}
 \label{sec:experimental_setup}
+
+\subsection{Experimental Setup and Controls}
+
+We distinguish between development experiments and
+out-of-sample (OOS) evaluation. A single Ehrlich function
+instance serves as the development benchmark for
+methodological exploration, hyperparameter calibration,
+and diagnostic experiments.
+
+To evaluate generalization across different sequence optimzation spaces,
+we compare selected methods on five additional independently
+constructed Ehrlich instances with the same problem
+dimensions and constraint structure. These instances
+serve as our primary benchmark for comparing end-to-end
+sequence optimization performance.
+
+Pythia-160M serves as our primary experimental model,
+with larger models used to investigate the effects of
+model capacity. Within each benchmark and model
+configuration, competing methods share the same initial
+GA archive and SFT adapter, while maintaining independent
+sequence archives, oracle caches, and evaluation ledgers
+throughout optimization.
+
+\paragraph{LLOME Baselines.}
+We compare MargE against a frozen-SFT baseline where both use the same iterative refinement process but the latter does not see any further parameter updates. We additionally
+investigate elite selection, mutation-based exploration,
+and model capacity.
+
+\paragraph{ES Gradient Estimation and Parameterization.}
+We conduct fixed-state experiments to examine perturbation
+sensitivity, reward sparsity, gradient reproducibility,
+and the allocation of generation budgets across perturbation
+directions, input prompts, and decoding replicates.
+We evaluate estimated gradients through single-update
+experiments, comparing reward-guided updates against
+reversed gradients, and random directions.
+We compare the parameterizations introduced in
+Section~\ref{sec:es_parameterization}, progressing from
+full-adapter perturbations to structured low-dimensional
+search spaces. For rank scaling and ProductSVD, we compare
+perturbations and parameter updates at matched effective-weight
+displacements, with additional behavior-matched comparisons
+based on predictive KL divergence.
+
+% Add adaptive Gaussian ES experimental comparison here
+% once the adaptive experiments are finalized.
+
+\subsection{Evaluation Protocol}
+
+\paragraph{Sequence Optimization.}
+Our primary full process metric is the best feasible fitness
+discovered within a given oracle-evaluation budget.
+We report best fitness curves and the normalized
+area under these curves over common evaluation budgets.
+
+\paragraph{Conditional Editing Performance.}
+To assess model learning independently of the evolving
+search archive, we evaluate policies on fixed validation
+prompt panels. We measure mean positive improvement,
+best-of-$K$ improvement, and improvement success rate,
+alongside feasibility, copying, and sequence diversity.
+Validation prompts are excluded from ES training prompt
+and refinement seed selection.
+
+\paragraph{Oracle Usage Tracking.}
+We distinguish unique oracle evaluations from total
+generation attempts, since previously evaluated sequences
+reuse cached fitness values. Unlike MargE, which trains
+on previously acquired labels, ES may require additional
+oracle evaluations during parameter optimization.
+We therefore compare all methods under the same oracle-evaluation
+and generation budgets, rather than relying only on
+the number of optimization rounds.
+
+\paragraph{Computational Resources.}
+Experiments were conducted on a single NVIDIA RTX 4090 GPU provisioned through RunPod.
+The primary Pythia-160M experiments use FP32 precision.
+Genetic algorithm initialization, oracle evaluation,
+dataset construction, and statistical analyses are
+performed on CPUs. The complete experimental study,
+including exploratory calibration and out-of-sample testing
+consumed approximately 85 GPU-hours.
