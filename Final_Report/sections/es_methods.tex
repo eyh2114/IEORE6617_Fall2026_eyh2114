@@ -18,7 +18,7 @@ J_t(z) =
 \label{eq:es_objective}
 \end{equation}
 
-where we retain the positive improvement reward $r(x,y)$ defined in Section~\ref{sec:marge}, additionally assigning zero reward to unparseable outputs.
+where we retain the positive improvement reward $r(x,y)$ defined in Section~\ref{sec:marge}, assigning zero reward to unparseable or infeasible outputs.
 
 We average the rewards over the set of $n$ input sequences and $K$ generated responses per input
 
@@ -41,7 +41,9 @@ This formula does not utilize a differentiable oracle function or backpropagatio
 
 Although LoRA substantially reduces the number of trainable
 parameters, the resulting search space is still quite large for black-box optimization. For Pythia-160M, our LoRA configuration
-contains 589,824 trainable parameters. Motivated by the limited
+(Section~\ref{sec:lora}) contains 589,824 trainable parameters,
+in the factors $A_\ell$ and $B_\ell$ of the fused query--key--value
+projection of each of the 12 transformer layers. Motivated by the limited
 oracle budget and the dimensional dependence of Monte Carlo
 gradient estimation, we investigate several parameterizations
 that reduce search dimensionality at the cost of model capacity.
@@ -57,10 +59,11 @@ vectorized SFT adapter parameters. We define
     \qquad z \in \mathbb{R}^{p},
 \end{equation}
 where $D$ is a fixed diagonal scaling matrix. We consider
-both global scaling and vector-wise RMS scaling. The latter
-accounts for differences in magnitude between the learned
-LoRA factors, allowing perturbations to be of magnitude relative
-to their respective parameter scales.
+both a global scaling, by the RMS of the whole adapter, and a
+per-tensor scaling, by the RMS of each LoRA factor $A_\ell$ or
+$B_\ell$. The latter accounts for differences in magnitude between
+the learned LoRA factors, allowing perturbations to be of magnitude
+relative to their respective parameter scales.
 
 \paragraph{LoRA Rank-Component Scaling.}
 Rather than selecting arbitrary directions in parameter space,
@@ -272,13 +275,27 @@ SFT adapter. For rank scaling and both ProductSVD
 parameterizations, $q(\delta)$ is independent of the
 current search mean.
 
+To compare exploration magnitudes across parameterizations,
+we choose $\sigma$ so that the root-mean-square effective-weight
+displacement of a perturbation matches a common target $q^\ast$:
 \begin{equation}
-    q_{\mathrm{RMS}} = \sigma.
+    q_{\mathrm{RMS}}(\sigma) =
+    \left(
+        \mathbb{E}_{\epsilon\sim\mathcal{N}(0,I_d)}
+        \left[q(\sigma\epsilon)^2\right]
+    \right)^{1/2}
+    = q^\ast.
+    \label{eq:sigma_matching}
 \end{equation}
+For both ProductSVD parameterizations, whose rank-one directions
+are orthogonal, this gives $\sigma = q^\ast$. For rank-component
+scaling, whose components are not exactly orthogonal, it gives
+$\sigma \approx 1.028\,q^\ast$ for the Pythia-160M SFT adapter.
 Matching this quantity across parameterizations controls
 the expected squared effective-weight displacement
 while preserving the Gaussian distribution of individual
-perturbations.
+perturbations; individual perturbations are not rescaled,
+so the realized displacement varies between draws.
 
 \paragraph{Effective-Weight Update Normalization.}
 While our initial ES experiments normalize gradient
@@ -331,41 +348,60 @@ Each optimization round consists of the following stages:
 
 \begin{enumerate}
     \item \textbf{Prompt selection.}
-    Select only feasible input sequences from the archive, balancing
-    recently discovered sequences with historical observations.
-    We preferentially sample prompts with known higher-fitness
-    neighbors to increase the potential for observing informative
-    improvement rewards.
+    Select a panel of feasible input sequences from the archive,
+    stratified across sequences from the most recent refinement,
+    outputs of the most recent population and mean evaluations,
+    and historical observations. After our first iterative
+    experiments, most panel slots are reserved for prompts with
+    a strictly fitter feasible archive sequence within a small
+    Hamming distance, to increase the potential for observing
+    informative improvement rewards.
+
+    \item \textbf{Mean evaluation before the update.}
+    Evaluate the current mean model $\theta(\mu_t)$ on the
+    panel, with fixed decoding seeds.
 
     \item \textbf{Population evaluation.}
     Sample perturbed models from the current Gaussian search
-    distribution. Each model generates responses to the selected
+    distribution. Each model generates responses to the panel
     prompts, which are evaluated by the oracle to estimate
     the direct reward objective.
 
-    \item \textbf{Parameter updates.}
+    \item \textbf{Parameter update.}
     Estimate the gradient of the Gaussian-smoothed objective
-    and update the search mean $\mu_t$. The updated mean
+    and update the search mean to $\mu_{t+1}$, which
     determines the adapter $\theta(\mu_{t+1})$ used for
-    the next round of sequence refinement.
+    the remainder of the round.
+
+    \item \textbf{Mean evaluation after the update.}
+    Evaluate $\theta(\mu_{t+1})$ on the same panel under the
+    same decoding seeds as before the update, giving a paired
+    in-round measure of the update's effect.
 
     \item \textbf{Sequence refinement.}
-    Select diverse, high-fitness sequences from the archive,
-    including newly evaluated population outputs, and perform
-    the oracle-free iterative refinement procedure using the
-    updated mean model. A subset of the generated sequences then undergo oracle evaluation.
+    Select elite seed sequences from the archive and from this
+    round's scored mean and population outputs, by fitness first
+    and Hamming diversity among sequences of equal fitness, and
+    perform the oracle-free iterative refinement procedure using
+    the updated mean model. A uniform random sample of at most
+    2,000 distinct parseable refinement candidates is then scored
+    by the oracle; the remaining candidates receive no label.
 
     \item \textbf{Archive update.}
-    Incorporate the newly evaluated sequences into the cumulative
-    archive and repeat the optimization process.
+    Incorporate every newly scored sequence (from the mean
+    evaluations, the population and the refinement) into the
+    cumulative archive and repeat the optimization process.
 \end{enumerate}
 
 The ES population both provides reward
-feedback for the black box optimization and also generates candidate
-sequences that can directly contribute to the search archive.
-This introduces an additional source of exploration beyond
-the original LLOME refinement procedure, but also incurs
-additional generation and oracle-evaluation costs.
+feedback for the black-box optimization and also generates candidate
+sequences that enter the search archive. This introduces an
+additional source of exploration beyond the original LLOME
+refinement procedure, but also incurs additional generation and
+oracle-evaluation costs. In practice, the population mainly supplies
+reward feedback: nearly all new best sequences in our iterative
+runs were found by the refinement step rather than by the
+population or mean evaluations.
 
 To evaluate improvements directly from optimization of the model parameters
 and those attributable to exploration and archive evolution,
