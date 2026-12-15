@@ -1,2 +1,123 @@
 \subsection{ES Gradient Estimation}
 \label{sec:results_gradient}
+
+Before running ES iteratively, we tested for a given model if the
+antithetic estimator of Equation~\eqref{eq:es_antithetic_gradient} extracts a
+usable direction from the improvement reward, and how a sequence generation budget
+should be divided among perturbation directions, prompts, and decoding samples. All experiments use the development Ehrlich instance, the Pythia-160M
+SFT adapter, and the isotropic Gaussian search distribution of
+Section~\ref{sec:isotropic_es} with a fixed $\sigma$. Each result comes from one LoRA adapter and one prompt panel, and
+intervals are 95\% bootstrap intervals over prompts.
+
+\paragraph{The improvement reward is sparse and feasibility dominates.}
+We first perturbed the full adapter with 12 antithetic directions, 64 prompts,
+and four responses per prompt, at decoding temperatures 0.2 and 0.4. From the same responses we computed
+three variations of the reward signal for each perturbed model: the feasible rate
+(the share of responses that parse and satisfy the constraints), the mean raw
+fitness with infeasible responses counted as zero, and the mean improvement
+reward $r(x,y)$ of Section~\ref{sec:marge}. The only significant reward signal came from
+feasibility: the difference in raw sequence fitness between the two perturbed models
+had a correlation of 0.64 to 0.98 with the difference in their feasible rates. The
+improvement reward was the weakest signal, with a nonzero value on only about 8 of
+the 64 prompts. A single update along the feasible-rate gradient raised
+feasibility on 192 other prompts by up to 2.9 percentage points whereas an update along
+the improvement gradient had no detectable effect. However, feasibility is not an effective reward on its own since the resulting model can copy its input more often, and thus we kept the improvement reward and
+moved to the 192-dimensional rank-scaling space
+(Equation~\eqref{eq:rank_scaling}) with $\sigma=0.157$, which the remaining
+experiments of this section use.
+
+\paragraph{The gradient signal repeats across decoding seeds but does not transfer across prompts.}
+With 32 antithetic directions and 128 prompts at decoding temperature 0.2, the reward
+differences of the directions had a correlation of $+0.54$ between two decoding seeds, and the two
+gradient estimates had a cosine of $+0.59$. Between two disjoint blocks of 64 prompts the
+correlation was $-0.05$ $[-0.39, +0.28]$. Thus, a step along the estimate
+ranked above all eight random steps on the prompts it was estimated from, under
+new decoding seeds, and gave no gain on
+the other block. At this sample size
+the estimate describes the few prompts that carry reward, not a direction that
+is shared across prompts.
+
+\paragraph{Most antithetic pairs produce identical responses.}
+In the populations of our first iterative runs
+(Section~\ref{sec:results_iterative}), 97.4\% of the antithetic pairs of a
+direction and a prompt had zero reward difference. In 82\% of
+these, the two perturbed models wrote the same responses, most often a copy of
+the prompt. The gradient estimate therefore rested on about 5 of 64 prompts and was
+sometimes exactly zero. Those runs shared one decoding seed across the whole
+population. Giving each antithetic pair its own seed, shared by its two signs
+(the pairwise common random numbers of Section~\ref{sec:isotropic_es}), about doubled the prompts with a nonzero
+difference (4.8 to 9.3 of 64) and the distinct sequences a population generates
+(113 to 205), and removed the exactly-zero estimates. It reduced the variance of
+the estimate by only about 10\%.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{es_gradient_fixed_state.pdf}
+\caption{Change of the mean improvement reward on 128 held-out prompts after
+one step from the SFT adapter (sampled decoding at temperature 0.6), with 95\%
+intervals over prompts. The guided step is estimated from 65,536 generation
+attempts unless noted. Random steps have the size of the guided step.}
+\label{fig:es_gradient_fixed_state}
+\end{figure}
+
+\paragraph{One guided step improves editing on held-out prompts.}
+We tested whether the seemingly noisy gradient estimate is still useful with a single
+normalized step of size $\eta=0.05$ from the SFT adapter. The gradient was
+estimated on 64 prompts from 64 antithetic directions, each evaluated under
+eight independent decoding seeds (65,536 generation attempts). The updated model was evaluated on 128 held-out validation prompts from the
+GA archive (Figure~\ref{fig:es_gradient_fixed_state}). At temperature
+0.6 the mean improvement reward rose by 2.1\% $[0.5, 4.3]$, with five prompts
+improved and none worsened. The reversed step lowered it by 3.2\%
+$[-6.5, -0.4]$, a step of half the size gave $+1.8\%$ and one of twice the size
+$+4.6\%$, and eight random steps of the same size gave $-1.4\%$ to $+0.7\%$.
+The guided step was above each random step on the training and the held-out
+prompts at temperatures 0.6 and 0.8, although at 0.8 its
+gain on held-out prompts ($+1.4\%$) has an interval that includes zero. A step
+estimated from 8,192 attempts (32 directions, two decoding seeds each) did similarly well
+($+2.6\%$ $[0.8, 4.8]$). The ES estimate thus contains a direction that
+improves conditional editing on unseen prompts. However, the effect is small and comes
+from a few prompts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{es_gradient_allocation.pdf}
+\caption{Change of the mean improvement reward on 128 held-out prompts after
+one step of size $\eta=0.05$, for seven antithetic estimators with 8,192
+generation attempts each and eleven random steps of the same size, at the SFT
+adapter and at the mean of an ES run after two rounds, evaluated at two
+decoding temperatures. Horizontal bars are group means.}
+\label{fig:es_gradient_allocation}
+\end{figure}
+
+\paragraph{Hyperparameter calibration with generation budget.}
+Finally, we compared seven antithetic estimators that spend 8,192 generation
+attempts differently: 32, 64, or 128 prompts with 128, 64, or 32 directions,
+each with sampled decoding at temperature 0.6 or with greedy decoding, which
+produces one deterministic response per prompt, and the allocation of our
+iterative runs (32 directions, 64 prompts, two decoding seeds per direction). Each estimator gave
+one step, evaluated against eleven random steps at two states: the first step from frozen SFT,
+and the updated model of an ES run after two rounds with prompts from its archive
+(Figure~\ref{fig:es_gradient_allocation}). At the SFT adapter and temperature
+0.6, every guided step raised the held-out reward ($+1.6\%$ to $+3.7\%$, six of
+seven intervals above zero), while the random steps averaged $+0.4\%$. In the
+other three cells the guided steps are not distinguished from the random ones:
+at the later state no guided step has an interval above zero at 0.6, and at
+0.8 guided and random steps rose together. No allocation is separated from another in any
+cell.
+
+Greedy decoding was as informative as sampling at the SFT adapter, where 2\% to
+5\% of antithetic pairs had a nonzero reward difference under either. At the
+later state this share fell to 0.2\% to 0.3\% under greedy decoding against
+1.0\% to 1.6\% under sampling, and a greedy estimate rested on one to three
+prompts where a sampled one rested on 9 to 25. As the
+archive improves, its sequences become harder to improve
+(Section~\ref{sec:results_diagnostics}) and fewer prompts contribute to the
+estimate.
+
+Taken together, these experiments show a reward signal that is real but weak. An
+ES update step improves held-out editing from the SFT adapter where random steps
+do not, yet single estimates rest on a few prompts, do not transfer between
+prompt blocks, and lose their advantage over random steps later on in the optimization process. The iterative experiments of Section~\ref{sec:results_iterative}
+therefore use a separate decoding seed per antithetic pair and sampled decoding
+at temperature 0.6, and measure learning on fixed validation prompts rather
+than within a round.
