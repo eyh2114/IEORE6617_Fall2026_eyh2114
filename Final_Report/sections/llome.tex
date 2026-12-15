@@ -124,7 +124,7 @@ optimization round. This is a significantly reduced number of attempts compared 
 
 \paragraph{Outer Loop: Acquisition and Model Optimization.}
 After the iterative refinement inner loop, the candidate sequences are
-deduplicated, and up to 2,000 distinct sequences are 
+de-duplicated, and up to 2,000 distinct sequences are 
 uniformly randomly selected for oracle evaluation. Previously 
 evaluated sequences can use cached fitness 
 values, avoiding redundant oracle queries. The newly 
@@ -158,7 +158,7 @@ replacing gradient-based MargE training with black box optimization.
 \subsection{Margin-Aligned Expectation (MargE)}
 \label{sec:marge}
 We utilize MargE as our primary gradient-based baseline 
-because ~\cite{chen2024llome} found it to have teh strongest optimization performance among the LLOME variants on their original benchmark.
+because ~\cite{chen2024llome} found it to have the strongest optimization performance among the LLOME variants on their original benchmark.
 Unlike SFT, which learns from higher-fitness target sequences 
 without explicitly rewarding the magnitude of improvement, 
 MargE incorporates the reward 

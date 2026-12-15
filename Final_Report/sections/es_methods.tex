@@ -86,7 +86,7 @@ their directions. For Pythia-160M with 12 transformer layers
 and LoRA rank 16, the search dimensionality is only
 $d=192$, a 3,072-fold reduction relative to the full adapter.
 
-\paragraph{Singular Value Decomposition (ProductSVD).}
+\paragraph{Singular Value Decomposition (SVD).}
 Motivated by the singular-value approach in ESSA
 \citep{korotyshova2026essa} and Transformer-Squared
 \citep{sun2025transformersquared}, we investigate an alternative
@@ -102,7 +102,7 @@ orthogonal rank-one directions of the effective weight space:
 Holding the singular vectors fixed, we consider two
 parameterizations of the effective weight update.
 
-\textbf{Additive ProductSVD:}
+\textbf{Additive SVD:}
 \begin{equation}
     \Delta W_\ell(z_\ell) =
     \frac{\alpha}{r}
@@ -115,7 +115,7 @@ where $c$ is a global scaling constant defined as
     c = \sqrt{\frac{1}{d}\sum_\ell\|s_\ell\|_2^2}.
 \end{equation}
 
-\textbf{Multiplicative Product SVD:}
+\textbf{Multiplicative SVD:}
 \begin{equation}
     \Delta W_\ell(z_\ell) =
     \frac{\alpha}{r}
@@ -131,7 +131,7 @@ to the singular coefficients, whereas the multiplicative variant
 applies relative perturbations, giving greater effective-weight
 perturbations along the more dominant singular components.
 
-Unlike rank-component scaling, Multiplicative Product SVD works on
+Unlike rank-component scaling, Multiplicative SVD works on
 orthogonal rank-one directions of the entire SFT update.
 Both approaches retain the same search dimensionality but utilize
 different search subspaces and perturbation geometries. Their
@@ -402,5 +402,65 @@ we evaluate both the editing performance of the mean model
 on fixed validation prompts and the best feasible fitness
 discovered throughout optimization.
 
-   4.6 Adaptive Gaussian Evolution Strategies
-       [Deferred]
+\subsection{Adaptive Gaussian Evolution Strategies}
+\label{sec:adaptive_es}
+
+\paragraph{Adaptive Search Distribution.}
+Following the search-gradient framework of \citet[Section~2]{wierstra2014nes},
+we extend isotropic ES to also optimize the diagonal covariance
+of the search distribution in the rank-component scaling parameterization. We decide to only optimize the diagonal variance terms as optimizing the full covariance matrix would be potentially noisy due to the much larger number of parameters to estimate given the limited reward evaluations for the LLOME problem. 
+
+Let $\boldsymbol{\ell}\in\mathbb{R}^{d}$
+denote the log-scales and $s=\exp(\boldsymbol{\ell})$, applied element-wise.
+We extend Equation~\eqref{eq:gaussian_smoothing} to
+\begin{equation}
+    J_{t,\sigma}(\mu,\boldsymbol{\ell}) =
+    \mathbb{E}_{\epsilon\sim\mathcal{N}(0,I_d)}
+    \left[J_t(\mu+\sigma s\odot\epsilon)\right],
+    \label{eq:adaptive_objective}
+\end{equation}
+where $\Sigma=\sigma^2\operatorname{diag}(s^{\odot 2})$.
+We initialize both $\mu$ and $\boldsymbol{\ell}$ at zero, recovering
+the isotropic distribution around the SFT adapter. The mean determines
+the current model $\theta(\mu)$, whereas the covariance controls
+exploration along individual search coordinates.
+
+\paragraph{Mean and Covariance Updates.}
+We use the symmetric sampling approach of parameter-exploring policy
+gradients (PGPE)~\citep[Section~2.3]{sehnke2010parameter}, using the reward
+differences for mean estimation and baseline-adjusted averages for
+covariance estimation. For antithetic perturbations $z_i^\pm=\mu\pm\sigma s\odot\epsilon_i$,
+with $\epsilon_i\sim\mathcal{N}(0,I_d)$, let
+$\widehat{J}_i^\pm=\widehat{J}_t(z_i^\pm)$. Define
+\begin{equation}
+    D_i=\widehat{J}_i^+-\widehat{J}_i^-,
+    \qquad M_i=\frac{\widehat{J}_i^++\widehat{J}_i^-}{2}.
+\end{equation}
+Differentiating the Gaussian density gives the score functions
+$\epsilon\oslash(\sigma s)$ and $\epsilon^{\odot 2}-\mathbf{1}$
+for the mean and log-scales, respectively. The corresponding
+antithetic gradient estimators are
+\begin{align}
+    \widehat{g}_{\mu,t} &=
+    \frac{1}{2m\sigma}\sum_{i=1}^{m}
+    D_i(\epsilon_i\oslash s),
+    \label{eq:adaptive_mean_gradient}\\
+    \widehat{g}_{\boldsymbol{\ell},t} &=
+    \frac{1}{m-1}\sum_{i=1}^{m}(M_i-\overline{M})
+    (\epsilon_i^{\odot 2}-\mathbf{1}),
+    \label{eq:adaptive_covariance_gradient}
+\end{align}
+where $\oslash$ is element-wise division. Unlike PGPE, we parameterize the standard deviations in log-space and
+use a leave-one-out rather than a moving-average reward baseline, giving
+the denominator $m-1$. Unlike
+NES, we use ordinary search gradients. We keep the normalized mean update in Equation~\eqref{eq:es_mean_update}
+and update the log-scales by ordinary gradient ascent:
+\begin{equation}
+    \boldsymbol{\ell}_{t+1}=\boldsymbol{\ell}_t+
+    \eta_{\Sigma}\widehat{g}_{\boldsymbol{\ell},t}.
+    \label{eq:adaptive_covariance_update}
+\end{equation}
+Both gradients are estimated from the same pre-update distribution.
+In addition to unconstrained covariance adaptation, we consider a
+trace-normalized variant which divides the updated scales by their RMS,
+which keeps the total exploration variance constant, only redistributing variance across parameter dimensions.
