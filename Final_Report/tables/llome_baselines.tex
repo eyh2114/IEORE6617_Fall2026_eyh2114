@@ -1,0 +1,24 @@
+\begin{table}[t]
+\caption{LLOME baselines on the development instance (Pythia-160M, one run per
+configuration). Evaluations are new oracle evaluations after the GA archive,
+and Best is the best fitness found.
+AUC is the normalized area under the best-fitness curve over the first 19,291
+evaluations, the largest budget all four runs reached. GPU time is for the
+first ten rounds.}
+\label{tab:llome_baselines}
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & & & & & \multicolumn{2}{c}{Evaluations to reach} & & \\
+\cmidrule(lr){6-7}
+Seeds & Training & Rounds & Evaluations & Best & 0.422 & 0.563 & AUC & GPU-s \\
+\midrule
+Latest round & MargE      & 10 & 19,523 & 0.422 & 10,868 & --     & 0.319 & 883 \\
+Latest round & Frozen SFT & 10 & 19,291 & 0.422 & 13,274 & --     & 0.293 & 466 \\
+Archive      & MargE      & 15 & 29,425 & 0.563 & 12,349 & 18,907 & 0.304 & 790 \\
+Archive      & Frozen SFT & 15 & 29,284 & 0.563 & 15,205 & 18,347 & 0.288 & 460 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -115,7 +115,8 @@ log-likelihood, given by the latest updated model, as the input for the next ste
 candidates generated through this refinement process are kept 
 for subsequent potential usage.
 
-Our primary configuration uses 64 initial sequences, 
+Our primary configuration uses 64 initial sequences,
+which we refer to as seed sequences,
 a refinement depth of four, and a combination of greedy 
 decoding and stochastic sampling at temperatures of 
 0.8 and 1.0, with 16 samples per temperature at each 

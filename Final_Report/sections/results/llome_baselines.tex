@@ -1,0 +1,68 @@
+\subsection{LLOME Baselines}
+\label{sec:results_llome}
+
+We first use the development instance to establish the LLOME baselines.
+All runs in this section use Pythia-160M, start from the same GA archive and
+SFT adapter, and share one random seed. Oracle evaluations are counted from the start of iterative
+optimization and exclude the GA archive.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{llome_baselines.pdf}
+    \caption{Best fitness vs.\ number of oracle evaluations for MargE and the
+    frozen-SFT control on the development instance, with seeds selected from
+    the latest scored round (ten rounds) or from the cumulative archive
+    (fifteen rounds).}
+    \label{fig:llome_baselines}
+\end{figure}
+
+\input{tables/llome_baselines}
+
+\paragraph{MargE versus frozen SFT.}
+With sequences drawn from the latest scored round, as in the original LLOME
+procedure, MargE and the frozen-SFT control reach the same best fitness of
+0.422 after ten rounds (Figure~\ref{fig:llome_baselines},
+Table~\ref{tab:llome_baselines}). MargE is ahead or equal at every common
+budget: it reaches 0.422 after 10,868 evaluations against 13,274 and has the
+larger normalized AUC (0.319 against 0.293). 
+MargE's last four rounds and the control's last three produce no sequence
+above 0.422.
+
+\paragraph{Seed selection from the cumulative archive.}
+Selecting seeds from a cumulative archive, instead of just the latest inner loop round raises the best fitness of both
+methods to 0.563, which each reaches in round ten through a single sequence.
+Up to that point the archive-seeded runs are slightly behind their
+latest-round counterparts (AUC 0.304 and 0.288). Extending both runs to
+fifteen rounds does not find any sequences above
+0.563 fitness. During these latter rounds the frozen model fills the new fitness level
+faster than the trained one (1,539 against 600 distinct sequences at 0.563).
+
+\paragraph{MargE Updated Model Editing Performance.}
+The equal final fitness does not mean that MargE fails to learn from the
+reward. We evaluated the adapters saved by the archive-seeded MargE run on
+256 validation prompts, 128 from the GA archive and 128 higher-fitness sequences
+discovered by a separate run. The mean positive improvement $r(x,y)$ rises from
+$2.35\times10^{-3}$ for the frozen SFT adapter to $3.32$, $4.46$ and
+$5.94\times10^{-3}$ after rounds 5, 10 and 15. The gain at round 15 is
+$3.59\times10^{-3}$, with a 95\% bootstrap interval over prompts of
+$[2.82, 4.32]\times10^{-3}$. The trained model improves its prompt in 21.6\%
+of attempts against 11.1\%, produces at least one improving response for 163
+of the 256 prompts against 50, and copies its prompt in 11\% of attempts
+against 73\%. This comes at a cost in feasibility (62\% against 95\%) that
+grows with temperature. At temperature 0.8 only 32\% of the trained model's
+responses are feasible (83\% for SFT). 
+
+MargE therefore does appear to learn an improved editing policy, one that copies
+less and improves an average archive sequence about twice as often, but in
+these runs that did not translate into a higher best fitness than a model
+that is never updated.
+
+\paragraph{Relation to the published result.}
+\citet{chen2024llome} report that LLOME-MargE reaches the global optimum of 1.0
+about 14,000 evaluations after the GA stage. Our best runs hold a single
+sequence at 0.563 after 29,000. They used the much larger Pythia-2.8B
+model while we used the Pythia-160M model with a rank-16 adapter. Thus, we treat the frozen-SFT control,
+rather than the published curve, as the baseline that ES must improve on. The
+plateaus at 0.422 and 0.563 are examined in
+Section~\ref{sec:results_diagnostics}, and model capacity in
+Section~\ref{sec:results_capacity}.
