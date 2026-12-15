@@ -1,0 +1,25 @@
+\begin{table}[t]
+\caption{Diagnostics of the two fitness plateaus on the development instance.
+Each row tests one explanation for the absence of sequences above the plateau
+level. All oracle evaluations made for these diagnostics are kept on separate
+ledgers and are not used by any optimization run.}
+\label{tab:plateau_diagnostics}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcll}
+\toprule
+Question & Plateau & What was examined & Result \\
+\midrule
+Passed over by acquisition? & 0.422 & All 24,294 candidates of the plateau rounds & 0 above 0.422 \\
+                            & 0.563 & All 35,316 candidates of the plateau rounds & 0 above 0.563 \\
+Too little generation?      & 0.422 & 598,032 attempts, deeper and wider search & 0 above 0.422 \\
+\midrule
+Does a fitter neighbor exist? & 0.422 & Every single substitution of 128 seeds & 64 have one \\
+                              & 0.563 & Every single substitution of 386 sequences & 344 have one \\
+Does the model propose it?    & 0.422 & 98,560 attempts from the 64 seeds with one & 5 fitter candidates \\
+                              & 0.563 & 45,012 attempts from seeds at 0.563 & 0 fitter candidates \\
+Does uniform mutation?        & 0.422 & 2,000 substitutions of the same 64 seeds & 3.2 fitter on average \\
+\bottomrule
+\end{tabular}
+\end{table}

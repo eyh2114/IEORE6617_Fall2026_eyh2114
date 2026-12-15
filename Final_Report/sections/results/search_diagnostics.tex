@@ -1,2 +1,34 @@
-\subsection{Search and Landscape Diagnostics}
+\subsection{Search Fitness Plateau Investigation}
 \label{sec:results_diagnostics}
+
+In our LLOME baseline development runs, we found that all four runs plateau at one of two fitness levels and no longer improve. With four motifs
+and $q=4$, each motif score is a multiple of $1/4$, so
+$0.422$ corresponds to one complete motif and three motifs with
+three of their four elements, and $0.563$ to two complete motifs.
+An improvement on these fitness scores means completing one more motif. We investigated why the
+search does not take this step (Table~\ref{tab:plateau_diagnostics}).
+
+\input{tables/plateau_diagnostics}
+
+\paragraph{Oracle evaluation and generation budget.}
+Each round scores at most 2,000 of its candidates, so fitter candidates could
+have been generated but never selected for oracle evaluation. We scored all candidates of
+the plateau rounds, and none is above the plateau level. Enlarging the search
+does not help either. On the plateau population of the latest-round MargE
+run, we increased the refinement depth to 16 and the number of seed sequences
+to 200, and generated one pool of 122,000 attempts to match the scale of
+\citet{chen2024llome}. Across 598,032 attempts, no candidate is above 0.422.
+
+\paragraph{Fitter neighbors exist but are rarely proposed.}
+We then scored every single substitution of plateau sequences. At 0.422, 64
+of the 128 seed sequences that the two latest-round runs would have used next have at least one fitter single substitution. At 0.563, 344 of 386 scanned
+sequences have one, and it reaches 0.75 fitness. However, the model rarely makes these improving edits;
+from those 64 seeds with potential improvement, the SFT model
+produced only five fitter candidates after 98,560 attempts. Uniform single substitutions of the same 64 seeds find a fitter
+sequence about eight times as often per scored candidate as the model does. The other 64 seeds have no fitter single
+substitution; improving them requires coordinated changes at several positions.
+
+Thus, these plateaus appear to be a limit of what the model proposes, not of generation or oracle evaluation budgets. They also indicate that the improvement reward becomes sparse
+near the frontier: from plateau sequences, an improving response occurs at
+most a few times in 100,000 attempts. We return to this finding in
+Section~\ref{sec:results_gradient}.

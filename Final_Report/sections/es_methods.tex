@@ -453,13 +453,9 @@ antithetic gradient estimators are
 where $\overline{M}$ is the mean pair-average
 reward of the population and $\oslash$ is element-wise division.
 Unlike PGPE, we parameterize the standard deviations in log-space and
-use a leave-one-out rather than a moving-average reward baseline:
-since $(M_i-\overline{M})/(m-1)=(M_i-\overline{M}_{-i})/m$, where
-$\overline{M}_{-i}$ averages the other $m-1$ directions, each direction
-is compared with a baseline that does not depend on its own perturbation,
-which keeps the estimator unbiased. Unlike
+use a leave-one-out rather than a moving-average reward baseline. Unlike
 NES, we use ordinary search gradients. We keep the normalized mean update in Equation~\eqref{eq:es_mean_update}
-and update the log-scales by ordinary gradient ascent:
+and update the log-scales by gradient ascent:
 \begin{equation}
     \boldsymbol{\ell}_{t+1}=\boldsymbol{\ell}_t+
     \eta_{\Sigma}\widehat{g}_{\boldsymbol{\ell},t}.
