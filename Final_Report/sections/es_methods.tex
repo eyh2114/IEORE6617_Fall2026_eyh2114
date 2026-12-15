@@ -427,7 +427,7 @@ exploration along individual search coordinates.
 
 \paragraph{Mean and Covariance Updates.}
 We use the symmetric sampling approach of parameter-exploring policy
-gradients (PGPE)~\citep[Section~2.3]{sehnke2010parameter}, using the reward
+gradients (PGPE)~\citep[Section~2.3]{sehnke2010pgpe}, using the reward
 differences for mean estimation and baseline-adjusted averages for
 covariance estimation. For antithetic perturbations $z_i^\pm=\mu\pm\sigma s\odot\epsilon_i$,
 with $\epsilon_i\sim\mathcal{N}(0,I_d)$, let
@@ -450,9 +450,14 @@ antithetic gradient estimators are
     (\epsilon_i^{\odot 2}-\mathbf{1}),
     \label{eq:adaptive_covariance_gradient}
 \end{align}
-where $\oslash$ is element-wise division. Unlike PGPE, we parameterize the standard deviations in log-space and
-use a leave-one-out rather than a moving-average reward baseline, giving
-the denominator $m-1$. Unlike
+where $\overline{M}=m^{-1}\sum_{j=1}^{m}M_j$ is the mean pair-average
+reward of the population and $\oslash$ is element-wise division.
+Unlike PGPE, we parameterize the standard deviations in log-space and
+use a leave-one-out rather than a moving-average reward baseline:
+since $(M_i-\overline{M})/(m-1)=(M_i-\overline{M}_{-i})/m$, where
+$\overline{M}_{-i}$ averages the other $m-1$ directions, each direction
+is compared with a baseline that does not depend on its own perturbation,
+which keeps the estimator unbiased. Unlike
 NES, we use ordinary search gradients. We keep the normalized mean update in Equation~\eqref{eq:es_mean_update}
 and update the log-scales by ordinary gradient ascent:
 \begin{equation}
