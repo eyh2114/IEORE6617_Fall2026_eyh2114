@@ -1,2 +1,73 @@
 \subsection{Iterative Isotropic ES}
 \label{sec:results_iterative}
+
+We now run the full ES loop within LLOME (Section~\ref{sec:es_integration}) on the development
+instance, from the SFT adapter and the GA archive, in the rank-scaling space.
+The reference configuration spends 8,192 generation attempts per round on the
+population: $m=32$ antithetic directions, $n=64$ prompts and $K=2$ decoding
+replicates at temperature 0.6, with $\sigma=0.157$ and a step of $\eta=0.05$
+(Equation~\eqref{eq:es_mean_update}). We measure learning as the change of the
+mean improvement reward of the updated model on the 256 validation prompts of
+Section~\ref{sec:results_llome} at temperature 0.6, relative to the frozen SFT adapter,
+with 95\% bootstrap intervals over prompts.
+
+\paragraph{First runs.}
+Our first five-round runs shared one decoding seed across the population and
+compared ES with two controls: the same Gaussian
+perturbations and sampling without updates, and frozen SFT with an equal generation
+volume. ES reached a best fitness of 0.422 and both controls 0.281. A second set of runs, with one decoding seed
+per antithetic pair and the prompt selection of Section~\ref{sec:es_integration},
+tripled the number of prompts with a nonzero reward difference (17 of 64 vs.\ 5), but the change of the mean model within a round, measured on the round's own
+prompts, was exactly zero in three of the five rounds, consistent with the sparse reward of the sequence optimization problem.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{iterative_es.pdf}
+    \caption{Four fifteen-round runs of the reference ES configuration under
+    different random seeds, numbered at the right of each panel. Left: change of
+    the mean improvement reward of the mean model on 256 fixed validation
+    prompts at temperature 0.6, relative to the SFT adapter, with 95\% intervals
+    over prompts after round 15. Right: best fitness vs.\ number of new oracle
+    evaluations. The dashed line in both panels is a five-round control that
+    takes random steps of the same size.}
+    \label{fig:iterative_es}
+\end{figure}
+
+\paragraph{ES learns over the rounds, and random steps do not.}
+In a five-round instance of the reference configuration, the model's validation reward
+rose in every round, to $+0.19\times10^{-3}$ ($+8.3\%$) above
+the frozen SFT adapter. A control that replaced each update by a random update of the
+same size did not improve validation rewards. Over
+fifteen rounds (Figure~\ref{fig:iterative_es}, left), four runs of the reference
+configuration under different random seeds gained $+0.23$ to
+$+0.57\times10^{-3}$ ($10\%$ to $24\%$), with every interval above zero, and kept
+rising after round 5 (where they stood at $+0.06$ to $+0.13\times10^{-3}$). The
+change in behavior is modest: the final model of run~1 improves its prompt in
+13.7\% of attempts against 11.1\% for the frozen SFT adapter and copies it in 67\%
+against 73\%, at nearly the same feasibility (93\% against 95\%).
+
+Two other allocations of the same generation budget also learned over fifteen
+rounds: greedy decoding on 128 prompts ($+0.49\times10^{-3}$) and
+sampled decoding on 128 prompts with one replicate ($+0.29\times10^{-3}$). Both of these variations' gains are roughly within range of the four reference runs.
+
+\paragraph{The learning does not show in the search frontier.}
+In the five-round run above, the random-step control reached a best fitness of 0.281
+(Figure~\ref{fig:iterative_es}, right), showing that the sequence fitness frontier can expand without parameter optimization.
+Of the 26 new best sequences in the four fifteen-round runs, 25 were first
+scored in the refinement step and one by a perturbed model of the population.
+All four runs reach 0.422, after 10,214 to 24,849 oracle evaluations
+(Figure~\ref{fig:iterative_es}, right). Run~1 goes on to 0.563 and 0.75, run~2
+reaches 0.563 after 33,029 evaluations, and runs~3 and~4 find nothing above
+0.422 in about 40,000 evaluations.
+
+\paragraph{Variation between random seeds.}
+The four runs differ only in their random seed, but they end at a best fitness of 0.75, 0.563,
+0.422 and 0.422, showing the large variation in best fitness over the iterative optimization process. The validation reward gain order also does not align with the best fitness order across the runs. Differences of this
+size between single runs are therefore within the variation between random
+seeds, so we cannot reliably determine which configuration performs best solely using a single run's best fitness.
+
+Isotropic ES is able to improve the model's sequence editing ability through learning from the reward, repeatably and by a modest
+amount, but on the development instance we find no evidence that this learning,
+rather than the archive and the refinement step, drives the search frontier.
+Section~\ref{sec:results_oos} compares ES with the LLOME baselines on the
+out-of-sample instances.

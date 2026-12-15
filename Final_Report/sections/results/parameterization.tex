@@ -1,2 +1,59 @@
 \subsection{Search-Space Parameterization}
 \label{sec:results_parameterization}
+
+We compared the search space parameterizations of Section~\ref{sec:es_parameterization} in three
+steps: first at the level of the reward signal, then with single updates, and
+finally in a fifteen-round run. All comparisons match the spaces on the
+effective-weight displacement $q$ of Equation~\eqref{eq:effective_displacement}.
+
+\paragraph{From the random projections to rank scaling.}
+Besides rank scaling, we also tried a fixed random projection of the full adapter,
+$\theta(z)=\theta_{\mathrm{SFT}}+DPz$ with $z\in\mathbb{R}^{64}$ and $P$ a
+random matrix with orthonormal columns. At a matched weight change, rank
+scaling changed more of the model's responses than the projection (65\%
+against 49\%), and its gradient estimates agreed better between two decoding
+seeds (cosine 0.65 against 0.40). In neither space did the signal transfer between prompt
+blocks (Section~\ref{sec:results_gradient}). We adopted rank scaling as the
+default space.
+
+\paragraph{SVD spaces at the SFT adapter.}
+The rank components of the SFT adapter are nearly orthogonal, while its
+singular spectrum is concentrated: the first singular component holds 38\% to
+64\% of a layer's squared norm. At a matched $q$, rank scaling and additive SVD
+change the model's predictive distribution about equally, and multiplicative
+SVD three to four times as much in KL divergence
+(Equation~\eqref{eq:policy_kl}). The reward signal is in line with this behavioral
+change; multiplicative SVD has the larger signal at a matched
+$q$. The same holds for single
+updates. One update step of $\eta_W=0.05$ raised the held-out reward at
+temperature 0.6 in all five tested conditions ($+2.9\%$ to $+5.9\%$, every
+interval above zero), but when the steps were rescaled to one KL, the
+multiplicative steps gained no more than the rank-scaling steps ($+1.9\%$ and
+$+2.3\%$ against $+3.1\%$ and $+2.8\%$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{parameterization_iterative.pdf}
+\caption{Fifteen rounds of isotropic ES in the rank-scaling and the
+multiplicative SVD space, with the same perturbation size ($q=0.15$) and step
+size ($\eta_W=0.05$). Left: change of the mean improvement reward of the
+updated model on 256 fixed validation prompts at temperature 0.6, relative to
+the SFT adapter, with 95\% intervals over prompts. Right: KL divergence of the
+updated model from the SFT model.}
+\label{fig:parameterization_iterative}
+\end{figure}
+
+\paragraph{Fifteen-round comparison.}
+We then ran rank scaling and multiplicative SVD for fifteen rounds on the development instance with the
+same seeds, perturbation directions, and first-round prompts, at $q=0.15$ and a
+step of $\eta_W=0.05$ (Equation~\eqref{eq:effective_weight_update}). Both runs saw learning of the reward (Figure~\ref{fig:parameterization_iterative}): after 15 rounds the
+validation reward was above that of the frozen SFT adapter by 19\% for rank scaling
+($+0.44$ $[0.21, 0.71]\times10^{-3}$) and by 26\% for multiplicative SVD
+($+0.61$ $[0.30, 0.96]\times10^{-3}$). Multiplicative SVD learned earlier and
+was ahead in each of rounds 2 to 8, after which rank scaling caught up.
+At the same weight displacement, the multiplicative run was 11.7 times as far
+from the SFT model in KL after round 5 and 2.3 times after round 15, so its
+early advantage could be just due to larger update steps. Both runs
+reached a best fitness of 0.422 and nothing above it. With this run,
+we find no significant evidence that the SVD space is a better search space than rank
+scaling, and we keep rank scaling as the default in the following sections.
