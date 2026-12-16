@@ -1,7 +1,7 @@
 \section{Discussion and Conclusion}
 \label{sec:discussion}
 
-We investigated if blackbox optimization with ES can improve the training
+We investigated if black-box optimization with ES can improve the training
 of LLOME. Our experiments find that ES does learn from the
 oracle reward: its updates improved the model's edits of archive sequences by
 10\% to 24\% on the development instance and on the archive prompts of all five out-of-sample instances. However, this
@@ -21,11 +21,11 @@ prompts that happened to carry reward: it repeated across decoding seeds but
 did not transfer to another set of prompts. The sparsity also increases during the
 optimization. As the archive improves, its sequences become harder to improve,
 and from plateau sequences an improving edit appears only a few times in
-100,000 attempts (Section~\ref{sec:results_diagnostics}). The out-of-sample tests show the same pattern: the ES gain on archive prompts does not appear for higher fitness sequences. (Table 5)
+100,000 attempts (Section~\ref{sec:results_diagnostics}). The out-of-sample tests show the same pattern: the ES gain on archive prompts does not appear for higher fitness sequences (Table~\ref{tab:oos_prompts}).
 
 Reward sparsity affects ES more than MargE. MargE constructs its training pairs from
 sequences that are already scored and keeps those whose target is fitter than
-the input, so every pair carries a non-zero reward. ES observes a reward only when a
+the input, so every pair carries a nonzero reward. ES observes a reward only when a
 perturbed model samples an improving response, and must happen upon these rare cases
 before it can learn from them. This is consistent with MargE changing the model
 far more than ES did.
@@ -48,14 +48,14 @@ fifteen small steps left the ES models close to the SFT adapter in behavior.
 \paragraph{A better editing model does not necessarily benefit the iterative search.}
 The comparison with frozen SFT shows that the limit is not specific to ES.
 MargE changed the model far more than ES did, but it also failed to find fitter
-sequences than the frozen model. On three of the five instances its final model
+sequences than the frozen model. On four of the five instances its final model
 even improves the higher-fitness sequences of the final archives more often than
 the SFT adapter does (Table~\ref{tab:oos_prompts}), and its runs on those
 instances still did not end above frozen SFT. Both methods optimize the average improvement
 over archive sequences, while the search only advances through rare improvements. At a
 plateau, the next fitness level requires an edit that completes a motif, and
 the model almost never proposes it even when a single substitution would do
-(Section~\ref{sec:results_diagnostics}). Nearly all new best sequences came from the refinement step applied to the existing archive, which the frozen model seems also capable of doing. Updating the model also has costs for the search. For this
+(Section~\ref{sec:results_diagnostics}). Nearly all new best sequences came from the refinement step applied to the existing archive, which the frozen model seems also capable of doing. For this
 problem and model size, it appears that the search procedure and its seed selection mattered more than the training method.
 
 \paragraph{Limitations.}

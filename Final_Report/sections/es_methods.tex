@@ -209,7 +209,7 @@ sampling, evaluating symmetric perturbations around the mean:
 \paragraph{Variance Reduction and Sampling Allocation.}
 In addition to perturbation sampling, our fitness evaluations exhibit variance arising from stochastic
 decoding and differences across input sequences.
-Thus, We use common random numbers (CRN) for 
+Thus, we use common random numbers (CRN) for 
 the positive and negative perturbations using identical
 input prompts and decoding seeds, with independent
 random streams across perturbation pairs.
@@ -235,10 +235,10 @@ gradient ascent:
     {\operatorname{RMS}(\widehat{g}_t)},
     \label{eq:es_mean_update}
 \end{equation}
-The updated adapter is obtained through the
-parameterization mapping $\theta(\mu_{t+1})$.
-where RMS is root mean square of the gradient estimator and
-$\eta$ controls the update magnitude. The perturbation
+where RMS is the root mean square of the gradient estimator and
+$\eta$ controls the update magnitude. The updated adapter is
+obtained through the parameterization mapping
+$\theta(\mu_{t+1})$. The perturbation
 scale $\sigma$ remains fixed throughout each isotropic
 ES run.
 
@@ -271,7 +271,7 @@ displacement $\delta\in\mathbb{R}^{d}$, we define
     \label{eq:effective_displacement}
 \end{equation}
 where the denominator is fixed to the norm of the
-SFT adapter. For rank scaling and both ProductSVD
+SFT adapter. For rank scaling and both SVD
 parameterizations, $q(\delta)$ is independent of the
 current search mean.
 

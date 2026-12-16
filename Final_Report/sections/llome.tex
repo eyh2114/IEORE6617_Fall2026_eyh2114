@@ -84,7 +84,7 @@ model's parameter count.
 
 Beyond reducing the computational and memory requirements 
 of fine-tuning, LoRA provides a structured parameter space 
-for black box optimization. The low-rank decomposition 
+for black-box optimization. The low-rank decomposition 
 allows us to investigate further dimensionality reduction 
 by using previously learned rank 
 components or singular directions rather than directly 
@@ -94,7 +94,7 @@ parameterizations in Section~\ref{sec:es_parameterization}.
 \subsection{Iterative Sequence Optimization}
 \label{sec:iterative_optimization}
 
-Following the bi-level optimization framework proposed by
+Following the bilevel optimization framework proposed by
 \citet{chen2024llome}, we alternate between an 
 inner loop of oracle-free sequence refinement and an outer 
 loop of oracle evaluation and model parameter updates. 
@@ -153,7 +153,7 @@ This iterative framework separates sequence-space
 exploration from model parameter optimization. In our 
 subsequent ES methodology, we retain the iterative 
 refinement and archive management mechanisms while 
-replacing gradient-based MargE training with black box optimization.
+replacing gradient-based MargE training with black-box optimization.
 
 \subsection{Margin-Aligned Expectation (MargE)}
 \label{sec:marge}
