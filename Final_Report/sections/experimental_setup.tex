@@ -42,8 +42,30 @@ perturbations and parameter updates at matched effective-weight
 displacements, with additional behavior-matched comparisons
 based on predictive KL divergence.
 
-% Add adaptive Gaussian ES experimental comparison here
-% once the adaptive experiments are finalized.
+\paragraph{Iterative ES.}
+We run the full ES loop of Section~\ref{sec:es_integration} on the development
+instance, from the SFT adapter and the GA archive, for five or fifteen rounds.
+We measure learning as the change of the mean improvement reward on fixed
+validation prompts relative to the SFT adapter, and search as the best fitness
+against new oracle evaluations. As controls we use a run that replaces each
+update by a random step of the same size, and four runs of the reference
+configuration under different random seeds.
+
+\paragraph{Adaptive ES.}
+We compare isotropic, adaptive and trace-normalized ES for fifteen rounds from
+the same SFT adapter, GA archive, random seed and perturbation directions, so
+that their first rounds coincide. Besides the validation reward and best
+fitness, we test whether the covariance updates carry a signal: whether
+covariance gradients agree between decoding replicates and between independent
+sets of directions, and whether the learned distribution has a higher expected
+reward than the isotropic one around the same mean.
+
+\paragraph{Out-of-sample comparison.}
+We run six methods once on each of the five out-of-sample instances for fifteen
+rounds, with every setting fixed on the development instance
+(Table~\ref{tab:oos_methods}). We compare them by the normalized AUC of best
+fitness over the common oracle budget, and evaluate their final models on
+archive prompts and on higher-fitness prompts drawn from the final archives.
 
 \subsection{Evaluation Protocol}
 
