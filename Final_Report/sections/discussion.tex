@@ -1,2 +1,73 @@
-\section{Discussion}
+\section{Discussion and Conclusion}
 \label{sec:discussion}
+
+We investigated if blackbox optimization with ES can improve the training
+of LLOME. Our experiments find that ES does learn from the
+oracle reward: its updates improved the model's edits of archive sequences by
+10\% to 24\% on the development instance and on the archive prompts of all five out-of-sample instances. However, this
+learning did not make the sequence optimization better. On the out-of-sample
+instances no ES variant found fitter sequences per oracle evaluation than a
+control whose model is never updated, and neither did MargE. We discuss the
+potential reasons below.
+
+\paragraph{The improvement reward is sparse and noisy.}
+ES estimates its gradient from differences in reward between perturbed models,
+and for the sequence editing problem, most of those differences are exactly zero. The SFT model copies its prompt in most attempts, most other responses are infeasible or no
+fitter than the prompt, and all of these receive a reward of zero. In our first
+populations 97.4\% of antithetic pairs had no reward difference, and a gradient
+estimate rested on about 5 of 64 prompts
+(Section~\ref{sec:results_gradient}). Such an estimate describes the few
+prompts that happened to carry reward: it repeated across decoding seeds but
+did not transfer to another set of prompts. The sparsity also increases during the
+optimization. As the archive improves, its sequences become harder to improve,
+and from plateau sequences an improving edit appears only a few times in
+100,000 attempts (Section~\ref{sec:results_diagnostics}). The out-of-sample tests show the same pattern: the ES gain on archive prompts does not appear for higher fitness sequences. (Table 5)
+
+Reward sparsity affects ES more than MargE. MargE constructs its training pairs from
+sequences that are already scored and keeps those whose target is fitter than
+the input, so every pair carries a non-zero reward. ES observes a reward only when a
+perturbed model samples an improving response, and must happen upon these rare cases
+before it can learn from them. This is consistent with MargE changing the model
+far more than ES did.
+
+\paragraph{Oracle evaluations limit exploration of the parameter space.}
+ES can only obtain a good gradient estimate by sampling from perturbed models across many dimensions, thus consuming oracle evaluations, which we view as a cost in this problem setting. Every new sequence that a perturbed model generates must
+be scored, so ES used about 50\% more oracle
+evaluations than the SFT or MargE baselines over fifteen rounds
+(Table~\ref{tab:oos_methods}). MargE has a smaller oracle cost, since it trains on
+labels that the refinement step has already acquired. The same budget bounds
+how much of the parameter space ES can explore. Even after reducing the adapter
+to 192 coordinates, a round sampled only 32 directions at 256 generation attempts.
+This was enough to find a direction that slowly improves the mean reward, but
+not to estimate the 192 scales of an adaptive covariance, whose gradient we
+could not separate from noise (Section~\ref{sec:results_adaptive}). More
+directions, more prompts or a higher-dimensional parameterization would each
+need proportionally more oracle evaluations. The low dimension parameterizations we tried may be limiting expressivity of training the adapter: rank scaling can only reweight the directions that SFT found, and
+fifteen small steps left the ES models close to the SFT adapter in behavior.
+
+\paragraph{A better editing model does not necessarily benefit the iterative search.}
+The comparison with frozen SFT shows that the limit is not specific to ES.
+MargE changed the model far more than ES did, but it also failed to find fitter
+sequences than the frozen model. On three of the five instances its final model
+even improves the higher-fitness sequences of the final archives more often than
+the SFT adapter does (Table~\ref{tab:oos_prompts}), and its runs on those
+instances still did not end above frozen SFT. Both methods optimize the average improvement
+over archive sequences, while the search only advances through rare improvements. At a
+plateau, the next fitness level requires an edit that completes a motif, and
+the model almost never proposes it even when a single substitution would do
+(Section~\ref{sec:results_diagnostics}). Nearly all new best sequences came from the refinement step applied to the existing archive, which the frozen model seems also capable of doing. Updating the model also has costs for the search. For this
+problem and model size, it appears that the search procedure and its seed selection mattered more than the training method.
+
+\paragraph{Limitations.}
+Each configuration was run once per instance which may not be sufficient to draw confident conclusions in this seemingly noisy setting. On the development instance, four
+runs of one ES configuration that differ only in their random seed ended
+between 0.422 and 0.75, and the differences between ES variants are within this
+range. The other limitation is that our experiments use Pythia-160M with a rank-16
+adapter, far smaller than the Pythia-2.8B of \citet{chen2024llome}.
+
+In summary, we find that evolution strategies on a low-dimensional adapter
+parameterization can train an LLM sequence editor from oracle rewards alone,
+without backpropagation. Under a sparse improvement reward and a limited oracle
+budget, however, this training did not produce better sequence optimization
+than a model that is never updated after SFT. We expect progress to come from designing
+reward functions that address sparsity and better target frontier expansion as well as  from finding methods to generate gradient estimates without using oracle evaluations.

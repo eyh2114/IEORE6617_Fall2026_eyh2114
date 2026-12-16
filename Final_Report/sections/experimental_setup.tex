@@ -16,17 +16,15 @@ dimensions and constraint structure. These instances
 serve as our primary benchmark for comparing end-to-end
 sequence optimization performance.
 
-Pythia-160M serves as our primary experimental model,
-with larger models used to investigate the effects of
-model capacity. Within each benchmark and model
-configuration, competing methods share the same initial
+All experiments use Pythia-160M. Within each benchmark,
+competing methods share the same initial
 GA archive and SFT adapter, while maintaining independent
 sequence archives, oracle caches, and evaluation ledgers
 throughout optimization.
 
 \paragraph{LLOME Baselines.}
 We compare MargE against a frozen-SFT baseline where both use the same iterative refinement process but the latter does not see any further parameter updates. We additionally
-investigate elite selection and model capacity.
+investigate elite selection.
 
 \paragraph{ES Gradient Estimation and Parameterization.}
 We conduct fixed-state experiments to examine perturbation

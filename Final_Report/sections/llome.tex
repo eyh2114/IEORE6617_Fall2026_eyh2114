@@ -54,9 +54,8 @@ where $\mathcal{P}$ is the training pair dataset. We retain LLOME's original pro
 The original LLOME experiments employ full fine-tuning of 
 Pythia-2.8B, a decoder-only autoregressive language model from 
 the Pythia family~\citep{biderman2023pythia}. Due to our
-computational constraints, we investigate smaller models from 
-the same family, including Pythia-160M, Pythia-410M, and 
-Pythia-1B, and employ Low-Rank Adaptation 
+computational constraints, we use a smaller model from 
+the same family, Pythia-160M, and employ Low-Rank Adaptation 
 (LoRA)~\citep{hu2022lora} for parameter-efficient fine-tuning.
 
 LoRA parameterizes the update to a pretrained weight matrix 

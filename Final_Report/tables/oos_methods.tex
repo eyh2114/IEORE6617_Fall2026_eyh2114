@@ -1,0 +1,27 @@
+\begin{table}[t]
+\caption{Methods compared on the out-of-sample instances. All use Pythia-160M
+with the instance's own GA archive and SFT adapter, fifteen rounds, and the same
+refinement in every round (64 seeds from the cumulative archive, temperatures
+0.8 and 1.0, at most 2,000 new candidates scored). MargE trains for one epoch
+per round at learning rate $10^{-6}$. Population is directions
+$\times$ prompts $\times$ decoding replicates, with each direction evaluated at
+both signs. Attempts is the number of generation attempts per round, and
+Evaluations is the number of new oracle evaluations in fifteen rounds, averaged
+over the five instances.}
+\label{tab:oos_methods}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+Method & Update & Search space & Population & Attempts & Evaluations \\
+\midrule
+Frozen SFT   & none & -- & -- & 8,448 & 29,249 \\
+MargE        & MargE loss & LoRA weights & -- & 8,448 & 29,456 \\
+ES reference & $\eta=0.05$ & rank scaling, $\sigma=0.157$ & $32\times64\times2$, $T=0.6$ & 17,664 & 43,745 \\
+ES greedy    & $\eta=0.05$ & rank scaling, $\sigma=0.157$ & $32\times128\times1$, greedy & 17,664 & 31,273 \\
+ES-SVD       & $\eta_W=0.049$ & mult.\ SVD, $q=0.152$ & as reference & 17,664 & 49,720 \\
+ES adaptive  & $\eta=0.05$, $\eta_{\Sigma}=100$ & rank scaling, $\sigma=0.157$ & reference + center & 21,760 & 45,905 \\
+\bottomrule
+\end{tabular}
+\end{table}

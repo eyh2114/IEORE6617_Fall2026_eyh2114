@@ -1,0 +1,31 @@
+\begin{table}[t]
+\caption{Final models of the out-of-sample runs on two fixed prompt sets per
+instance, with 16 responses per prompt at temperature 0.8, averaged over the
+five instances. The archive prompts are 64 sequences of the GA archive. The
+higher-fitness prompts are 256 sequences with fitness above 0.2 drawn from the
+final archives of the six runs; they were selected after the runs, are not held
+out from any method, and were evaluated with one decoding seed. Improvement is
+the mean improvement reward $r(x,y)$ in units of $10^{-3}$, and Above SFT is the
+number of instances on which it exceeds that of the instance's SFT adapter. KL
+is the KL divergence of the final model from the SFT adapter
+(Equation~\eqref{eq:policy_kl}) on the SFT adapter's responses to the archive
+prompts, in units of $10^{-3}$.}
+\label{tab:oos_prompts}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{Archive prompts} & \multicolumn{3}{c}{Higher-fitness prompts} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-9}
+Model & Improvement & Above SFT & Feasible & Copies & KL & Improvement & Above SFT & Feasible \\
+\midrule
+SFT adapter   & 0.48 & --     & 76\% & 45\% & -- & 0.30 & --     & 53\% \\
+MargE         & 2.43 & 5 of 5 & 42\% &  8\% & 50.9 & 0.74 & 4 of 5 & 28\% \\
+ES reference  & 0.65 & 5 of 5 & 72\% & 38\% & 3.1 & 0.28 & 1 of 5 & 47\% \\
+ES greedy     & 0.66 & 5 of 5 & 72\% & 37\% & 4.0 & 0.27 & 1 of 5 & 47\% \\
+ES-SVD        & 0.72 & 5 of 5 & 60\% & 26\% & 21.2 & 0.20 & 1 of 5 & 37\% \\
+ES adaptive   & 0.66 & 5 of 5 & 71\% & 36\% & 3.8 & 0.27 & 1 of 5 & 45\% \\
+\bottomrule
+\end{tabular}
+\end{table}

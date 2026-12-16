@@ -1,2 +1,77 @@
 \subsection{Adaptive Gaussian ES}
 \label{sec:results_adaptive}
+
+We next tested whether learning the diagonal covariance of the search
+distribution (Section~\ref{sec:adaptive_es}) improves on isotropic ES. We ran
+three fifteen-round runs on the development instance from the same SFT adapter,
+GA archive and random seed: the isotropic reference configuration of
+Section~\ref{sec:results_iterative} (run~2 of Figure~\ref{fig:iterative_es}),
+the adaptive variant with $\eta_{\Sigma}=100$, and its trace-normalized
+variant. The three runs draw the same perturbation directions and share their
+first round. Learning is measured on the validation prompts as in
+Section~\ref{sec:results_iterative}.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{adaptive_es.pdf}
+    \caption{Isotropic, adaptive and trace-normalized ES for fifteen rounds
+    under the same random seed. Left: change of the mean improvement reward of
+    the updated model on 256 fixed validation prompts at temperature 0.6,
+    relative to the SFT adapter, with 95\% intervals over prompts after round
+    15. Right: RMS of the learned log-scales $\boldsymbol{\ell}$ by round
+    (solid), beside the RMS that steps of the same sizes in unrelated
+    directions would accumulate (dashed).}
+    \label{fig:adaptive_es}
+\end{figure}
+
+\paragraph{Adapting the covariance does not improve on isotropic ES.}
+All three runs showed improved rewards after black-box optimization (Figure~\ref{fig:adaptive_es}, left): after fifteen
+rounds the validation reward was above the SFT adapter by
+$+0.23\times10^{-3}$ for isotropic ES, $+0.18\times10^{-3}$ for the adaptive
+run and $+0.36\times10^{-3}$ for the trace-normalized run. The adaptive runs are not significantly different from the isotropic one in terms of validation rewards. The runs
+reached a best fitness of 0.563, 0.75 and 0.563 respectively. The 0.75 of the adaptive run
+is one sequence found in the last round, and an isotropic run reached the same
+level under another seed (Section~\ref{sec:results_iterative}).
+
+\paragraph{The covariance moves as much as noise alone moves it.}
+After fifteen rounds the learned scales $s$ range from 0.80 to 1.26 in the
+adaptive run and from 0.84 to 1.12 in the trace-normalized run, with a
+log-scale RMS of 0.071 and 0.052 (Figure~\ref{fig:adaptive_es}, right). The covariance
+gradients of two decoding replicates of a round, and of consecutive rounds, do
+not agree. We also compared
+the learned and the isotropic distribution around the same final mean: on the
+validation prompts the expected reward under the learned scales differs by
+$-0.005\times10^{-3}$ in the adaptive run and $-0.006\times10^{-3}$ in the
+trace-normalized run. Thus we do not find evidence of reward-guided learning of the covariance.
+
+\paragraph{Decoding noise in the covariance estimate.}
+Adaptive ES's mean and covariance gradients use the rewards of an antithetic pair differently. The mean
+gradient uses the difference $D_i$, in which common random numbers cancel the
+decoding noise the two signs share. The
+covariance gradient uses the average $M_i$, in which this noise remains, and
+the variance of $M_i$ across directions is not distinguishable from its
+decoding noise alone. We therefore tested a matched-center baseline: the unperturbed mean
+model $\theta(\mu)$ is evaluated once per pair on the same prompts and decoding
+seed, giving $\widehat{J}_i^{0}$, and $K_i=M_i-\widehat{J}_i^{0}$ replaces $M_i$
+in Equation~\eqref{eq:adaptive_covariance_gradient}. In a five-round run this
+reduced the decoding-noise variance to 0.18 of its value, for
+4,096 further generation attempts per round.
+
+A larger perturbation does not help with noise. We estimated the
+matched-center covariance gradient at $\sigma=0.157$, 0.20 and 0.30 from two
+independent sets of 32 directions with four decoding replicates. For none of these
+did the two estimates agree (cosines $-0.08$ to $+0.06$).
+
+\paragraph{Too few directions to separate signal from noise.}
+The covariance gradient has 192 components, and each round estimates it from
+only 32 antithetic directions. Even for a noise-free objective this is a rough
+estimate: the random draw of the directions alone leaves significant error relative to the true gradient. On a noise-free synthetic
+quadratic objective in 192 dimensions, with the same population size, a single
+estimate has a cosine of only 0.36 with the true gradient. With the
+improvement reward, the decoding noise in $M_i$ also adds to the sampling
+error. We therefore conclude that at this population
+size the covariance signal cannot be separated from noise, not that the reward
+has no useful covariance information. Getting a better signal would take many more directions
+per round, and each direction costs 256 generation attempts and more oracle evaluations. The out-of-sample
+comparison of Section~\ref{sec:results_oos} includes the matched-center
+variant.
