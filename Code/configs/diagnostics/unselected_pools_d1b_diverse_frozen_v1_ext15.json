@@ -1,0 +1,53 @@
+{
+  "name": "d1b-diverse-frozen-v1-ext15-unselected-pools",
+  "purpose": "Did the candidate pools of rounds 11 to 15 of the diversity-aware frozen-SFT arm (1B), in which the arm found nothing above 0.5625, hold fitter sequences that the selection of 2,000 left out, from seeds at 0.5625 or from less fit seeds? Every candidate of those rounds that was generated and not selected is scored after the fact, without generating anything.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-06"
+  },
+  "source": {
+    "run": "results/marge/d1b-diverse-frozen-v1-ext15",
+    "config_name": "d1b-diverse-frozen-v1-ext15",
+    "ledger_sha256": "594ac74f8d0722a352e161af92c59a45414061bf208689f3123311de59210f4f"
+  },
+  "rounds": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "expected": {
+    "11": {
+      "distinct_pool": 3287,
+      "selected": 2000,
+      "unselected": 1287
+    },
+    "12": {
+      "distinct_pool": 3394,
+      "selected": 2000,
+      "unselected": 1394
+    },
+    "13": {
+      "distinct_pool": 3331,
+      "selected": 2000,
+      "unselected": 1331
+    },
+    "14": {
+      "distinct_pool": 3394,
+      "selected": 2000,
+      "unselected": 1394
+    },
+    "15": {
+      "distinct_pool": 3291,
+      "selected": 2000,
+      "unselected": 1291
+    }
+  },
+  "oracle": {
+    "instance_id": "88085dad2b81cf74",
+    "infeasible_reward": -1.0,
+    "budget": 6697
+  },
+  "likelihood_bins": 4
+}

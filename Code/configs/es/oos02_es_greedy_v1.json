@@ -1,0 +1,266 @@
+{
+  "name": "oos02-es-greedy-v1",
+  "kind": "pilot",
+  "arm": "B",
+  "status": "ES-Greedy on benchmark OOS-02 (Ehrlich instance f2_seed21911; stage: pilot) of the out-of-sample evaluation of isotropic ES (docs/EHRLICH_OOS_ES.md, docs/LLOME_EHRLICH_OOS_ES_INSTRUCTIONS.md). One trajectory; never rewritten once written; the run is not extended, repeated or tuned on another run's results.",
+  "purpose": "Does an isotropic ES configuration established on the development benchmark (instance 50494) generalize to an Ehrlich function it was never tuned on? ES-Greedy: 128 training prompts and one greedy generation per prompt and perturbed model (no temperature, no random numbers) in the population phase; the mean's evaluations and the refinement keep their sampled decoding; mean update of coordinate RMS 0.05. The configuration configs/es/m4d_v6_arm_b.json with the benchmark put in place: its own instance, GA archive and SFT adapter, the registry's master seed 0 (shared by the three ES configurations of a benchmark: the label enters no seed, so they share the round-1 panel, the direction bank and the decoding seeds of the mean), nothing held back, and the stopping fitness 1.0 of the registered runs. Fifteen rounds from z = 0 and the GA archive; own archive and ledger. No setting was calibrated on this benchmark and none is to be. Compared, within the benchmark, with the other two ES configurations and with the finished Pythia-160M MargE and frozen-SFT runs (results/marge/oos02-diverse-{marge,frozen}-v1) at common realized oracle budgets and against generation attempts; its saved means are evaluated by scripts/panel_evaluation.py on the benchmark's two fixed panels, which the run never reads.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-13"
+  },
+  "benchmark": {
+    "registry": "configs/benchmarks/ehrlich_oos_v1.json",
+    "id": "OOS-02",
+    "instance": "f2_seed21911"
+  },
+  "checkpoint": {
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "oos02-f2_seed21911-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "66cef015f2773faa50974e93d18f39fcf9dd1772eb455fbfe9948a235400e521",
+    "selected_in": "configs/benchmarks/ehrlich_oos_v1.json (OOS-02, sft_checkpoint): the final one-epoch checkpoint of the benchmark's own SFT adapter, the starting point of the benchmark's MargE and frozen-SFT runs; no selection of a checkpoint"
+  },
+  "instance_id": "f410d9b7bf650d33",
+  "initial_archive": {
+    "ga_run": "f2_seed21911-n1000-g10-ga21911-init21911",
+    "sequences_sha256": "38336f14a8137092dbd9cea291aab82e1fd9b6fa0a880d4bd331d07fa3426317",
+    "distinct_sequences": 1089,
+    "feasible_sequences": 623,
+    "historical_oracle": {
+      "oracle_calls_total": 10001,
+      "oracle_calls_unique": 1089,
+      "cache_hits": 8912
+    },
+    "use": "read-only: the cumulative archive at the start, the prompt pool of round 1 and the labels the oracle cache knows without a new evaluation. Best fitness 0.046875, starting fitness 0. The initial archive of the benchmark's MargE and frozen-SFT runs.",
+    "excluded": [
+      "the benchmark's evaluation panels (the independent prompts and the archive panel's file), their outputs and their labels (results/oos/eval, results/oos/eval-1b, results/oos/eval-es)",
+      "every sequence, label, adapter and result of the MargE and frozen-SFT runs on this benchmark and of their analyses",
+      "every file of another benchmark and of the development benchmark (instance 50494): its GA archive, SFT data, adapters, prompt sets, validation panels and every run and diagnostic made on it",
+      "every output, label and mean of the other ES runs of this study"
+    ]
+  },
+  "validation_exclusions": {
+    "file": "data/es/oos-es-v1/exclusions.json",
+    "sha256": "0409f05a79104f800b866d356175531127cd33c892086998a753d963d4d66def",
+    "sequences": 0
+  },
+  "parameterization": {
+    "name": "rank_scaling",
+    "dim": 192,
+    "map": "lora_B = lora_B_SFT * (1 + z), one coordinate per rank component, always relative to the immutable SFT adapter; lora_A and the base weights frozen",
+    "initial_coordinates": "zero"
+  },
+  "rounds": 15,
+  "perturbation": {
+    "distribution": "isotropic_gaussian",
+    "antithetic": true,
+    "sigma": 0.1566,
+    "directions": 32,
+    "decoding_replicates": 1,
+    "decoding": "greedy",
+    "common_random_numbers": "none_greedy_decoding_samples_nothing"
+  },
+  "update": {
+    "rule": "normalized_gradient_ascent",
+    "gradient": "replicate_averaged_antithetic",
+    "applied": true,
+    "zero_gradient": "no_op",
+    "rms": 0.05,
+    "estimator": "D_i = J(z + sigma eps_i) - J(z - sigma eps_i), J the mean reward over the training prompts and decoding replicates (averaged before the difference); g = sum_i D_i eps_i / (2 sigma m)"
+  },
+  "training": {
+    "prompts": 128,
+    "candidates_per_prompt": 1,
+    "temperature": null,
+    "reward": "mean_positive_improvement",
+    "reward_definition": "r(x, y) = max(0, f(y) - f(x)) if y parses and is feasible, else 0; J = the mean of r over all scheduled attempts of an evaluation",
+    "panel": {
+      "policy": "improvement_potential_nested",
+      "round_one": "uniform_initial_archive",
+      "prompts": 128,
+      "block": 64,
+      "quotas_per_block": {
+        "R": {
+          "eligible": 18,
+          "unrestricted": 6
+        },
+        "E": {
+          "eligible": 18,
+          "unrestricted": 6
+        },
+        "H": {
+          "eligible": 12,
+          "unrestricted": 4
+        }
+      },
+      "neighbours": "strictly_fitter_feasible_in_the_arm_archive",
+      "within": "exact_hamming_radius",
+      "radii": [
+        4,
+        8
+      ]
+    }
+  },
+  "mean_evaluation": {
+    "prompts": 128,
+    "candidates_per_prompt": 1,
+    "replicates": 4,
+    "temperature": 0.6,
+    "when": "before_and_after_update_same_seeds"
+  },
+  "refinement": {
+    "seeds": 64,
+    "seed_policy": "cumulative_diverse",
+    "samples": 16,
+    "temperatures": [
+      0.8,
+      1.0
+    ],
+    "greedy": true,
+    "continuation": "max_likelihood",
+    "score_batch": 64,
+    "depth": 4
+  },
+  "acquisition": {
+    "candidates": 2000,
+    "method": "priority"
+  },
+  "generation": {
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "float32"
+  },
+  "seed": {
+    "master": 0,
+    "derivation": "seed_sequence_spawn_key",
+    "rule": "every seed is numpy.random.SeedSequence(master, spawn_key=(stream, round, index)).generate_state(1)[0], stream the position in the list below, rounds counted from 1; the population's and the mean's decoding seeds have the spawn keys of population_derivation and mean_derivation",
+    "population_derivation": "numpy.random.SeedSequence(master, spawn_key=(stream, round, direction, replicate, block)).generate_state(1)[0]",
+    "mean_derivation": "numpy.random.SeedSequence(master, spawn_key=(stream, round, replicate, block)).generate_state(1)[0]",
+    "streams": [
+      "selection",
+      "elite_selection",
+      "mean",
+      "population",
+      "elite",
+      "direction",
+      "cohort_selection",
+      "frozen_population",
+      "transfer",
+      "diverse_seed_selection",
+      "refinement_decoding",
+      "candidate_selection",
+      "pairwise_population",
+      "potential_selection",
+      "v5_population",
+      "v5_mean",
+      "v5_panel",
+      "random_update"
+    ],
+    "stream_use": {
+      "selection": "the ordered panel of round 1 (uniform over the feasible GA archive without the held-back sequences; the same in every arm)",
+      "elite_selection": "not used by this loop (a stream of M4D; kept so that shared streams give the same seeds)",
+      "mean": "not used by this loop",
+      "population": "not used by this loop",
+      "elite": "not used by this loop",
+      "direction": "one seed per perturbation direction and round: the arms share the direction bank (arm D's first 32 directions of a round are the 32 of the other arms)",
+      "cohort_selection": "not used by this loop",
+      "frozen_population": "not used by this loop",
+      "transfer": "not used by this loop",
+      "diverse_seed_selection": "elite seeds: priorities that break equal Hamming distances",
+      "refinement_decoding": "refinement: one seed per decoding mode and step",
+      "candidate_selection": "the seeded priority that chooses which distinct refinement candidates are scored",
+      "pairwise_population": "not used by this loop",
+      "potential_selection": "not used by this loop",
+      "v5_population": "decoding of the perturbed models: one seed per direction, decoding replicate and block of 64 prompts, shared by its two signs and by nothing else; the arm is not in the key, so two arms decode the same direction on the same block and replicate under the same random numbers (not used with greedy decoding)",
+      "v5_mean": "decoding of the mean: one seed per one-candidate replicate and block, the same before (phase A) and after (phase D) the update",
+      "v5_panel": "the ordered panel from round 2 on: the draws of each block of 64 (per cohort: eligible at each radius, eligible slots without potential, unrestricted; then the fallbacks)",
+      "random_update": "arm E: the direction of the round's step, independent of every other stream"
+    }
+  },
+  "stopping": {
+    "fitness": 1.0
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "oracle": {
+    "budget": 168240,
+    "infeasible_reward": -1.0
+  },
+  "scheduled_generation_attempts": {
+    "per_round": {
+      "mean_before": 512,
+      "population": 8192,
+      "mean_after": 512,
+      "refinement": 8448
+    },
+    "per_round_total": 17664,
+    "run": 264960
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "run_with": [
+    "results/es/oos01-es-reference-v1",
+    "results/es/oos01-es-largestep-v1",
+    "results/es/oos01-es-greedy-v1",
+    "results/es/oos02-es-reference-v1",
+    "results/es/oos02-es-largestep-v1",
+    "results/es/oos03-es-reference-v1",
+    "results/es/oos03-es-largestep-v1",
+    "results/es/oos03-es-greedy-v1",
+    "results/es/oos04-es-reference-v1",
+    "results/es/oos04-es-largestep-v1",
+    "results/es/oos04-es-greedy-v1",
+    "results/es/oos05-es-reference-v1",
+    "results/es/oos05-es-largestep-v1",
+    "results/es/oos05-es-greedy-v1",
+    "results/oos/eval-es"
+  ],
+  "derived_from": {
+    "config": "configs/es/m4d_v6_arm_b.json",
+    "sha256": "1824d1470ff0b477e6aae0441555e966e632991af14e74f6858f73babd5f6ca0",
+    "differences": [
+      "name",
+      "status",
+      "purpose",
+      "approval",
+      "benchmark",
+      "checkpoint",
+      "instance_id",
+      "initial_archive",
+      "validation_exclusions",
+      "seed.master",
+      "stopping",
+      "oracle.note",
+      "run_with",
+      "derived_from"
+    ]
+  }
+}

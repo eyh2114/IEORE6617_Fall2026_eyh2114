@@ -1,0 +1,174 @@
+{
+ "name": "m4d-v5-validation-v1",
+ "purpose": "The rule of the two fixed validation panels of M4D-V5 (docs/LLOME_ES_V5_INSTRUCTIONS.md, section 10; docs/ES_V5.md). scripts/es_v5_validation.py freeze writes them once from this file and the pinned sources; never rewritten once the panels exist.",
+ "folder": "data/es/m4d-v5-validation-v1",
+ "prompts_per_panel": 128,
+ "seed": {
+  "master": 2026121055,
+  "streams": [
+   "panel",
+   "panel_order",
+   "monitor",
+   "endpoint",
+   "analysis"
+  ],
+  "rule": "numpy.random.SeedSequence(master, spawn_key=(stream, *key)).generate_state(1)[0], stream the position in seed.streams"
+ },
+ "sources": {
+  "ga_run": "f2_seed50494-n1000-g10-ga50494-init50494",
+  "ga_sequences_sha256": "ce82345294174e9adf6657ff7fd660990eba3a17bceb1b16c4082186dd13001a",
+  "v3_arm_a": {
+   "folder": "results/es/m4d-v3-arm-a-v1",
+   "config_sha256": "2672f4d1e6dcf6992e91be05274ee61e1bcbf08f3dfea17f5bb5752feb7d105f",
+   "files": {
+    "archive.jsonl": "110ddc27938dca9e92a3c43e44868d83508a0faa390498ab64f6c922086f5cbc"
+   },
+   "before_round": 3,
+   "use": "the sequences the ES arm of M4D-V3 held before its round 3 (rows first seen in rounds 0 to 2) define the population of V-M and nothing else; no sequence, label or provenance of that run enters an optimization archive of M4D-V5"
+  },
+  "earlier_prompt_sets": [
+   {
+    "label": "development_prompts",
+    "class": "protected",
+    "file": "data/sft/f2_seed50494-n1000-g10-ga50494-init50494-v1/eval_prompts.jsonl",
+    "sha256": "1a697f3453aa426442472ca57ed81818e7e004d56ef6ae94079dcf02005e50ef",
+    "jsonl": true
+   },
+   {
+    "label": "confirmatory_prompts",
+    "class": "protected",
+    "file": "data/es/f2_seed50494-confirmatory-prompts-seeds3000000-n256-v1/prompts.jsonl",
+    "sha256": "712b666c02237d2f96472b38077bd03d7711250993f2c44b2b07664375ff6a6b",
+    "jsonl": true
+   },
+   {
+    "label": "fixed_es_training_prompts",
+    "class": "protected",
+    "file": "data/es/f2_seed50494-prompts-seeds2000000-n256-v1/prompts.jsonl",
+    "sha256": "f45e1b5117c8a25c0feb6415be9505e239dda56c3e949e8bfad683676c9da4dd",
+    "jsonl": true
+   },
+   {
+    "label": "m4d_v4b_confirmation_E",
+    "class": "reserved",
+    "file": "configs/diagnostics/es_v4b_sampling_v1_inputs.json",
+    "sha256": "2200be137aca1a6faa139637bf1215a872e9b8012444bad2a5c399b476cc4abc",
+    "path": [
+     "states",
+     "E",
+     "confirmation",
+     "sequences"
+    ]
+   },
+   {
+    "label": "m4d_v4b_confirmation_M",
+    "class": "reserved",
+    "file": "configs/diagnostics/es_v4b_sampling_v1_inputs.json",
+    "sha256": "2200be137aca1a6faa139637bf1215a872e9b8012444bad2a5c399b476cc4abc",
+    "path": [
+     "states",
+     "M",
+     "confirmation",
+     "sequences"
+    ]
+   },
+   {
+    "label": "m4d_v4b_screening_E",
+    "class": "evaluation",
+    "file": "configs/diagnostics/es_v4b_sampling_v1_inputs.json",
+    "sha256": "2200be137aca1a6faa139637bf1215a872e9b8012444bad2a5c399b476cc4abc",
+    "path": [
+     "states",
+     "E",
+     "screening",
+     "sequences"
+    ]
+   },
+   {
+    "label": "m4d_v4b_screening_M",
+    "class": "evaluation",
+    "file": "configs/diagnostics/es_v4b_sampling_v1_inputs.json",
+    "sha256": "2200be137aca1a6faa139637bf1215a872e9b8012444bad2a5c399b476cc4abc",
+    "path": [
+     "states",
+     "M",
+     "screening",
+     "sequences"
+    ]
+   },
+   {
+    "label": "m4d_v4a_panel_g",
+    "class": "evaluation",
+    "file": "configs/diagnostics/es_v4a_fixed_state_v1_inputs.json",
+    "sha256": "bc6ec99fd6cd842fe34d16be535296fff158d8dd6455b9557ff4b13958c83c74",
+    "path": [
+     "panel_g",
+     "sequences"
+    ]
+   },
+   {
+    "label": "m4d_v4a_panel_l",
+    "class": "evaluation",
+    "file": "configs/diagnostics/es_v4a_fixed_state_v1_inputs.json",
+    "sha256": "bc6ec99fd6cd842fe34d16be535296fff158d8dd6455b9557ff4b13958c83c74",
+    "path": [
+     "panel_l",
+     "sequences"
+    ]
+   },
+   {
+    "label": "m4d_v4b_training_E",
+    "class": "training",
+    "file": "configs/diagnostics/es_v4b_sampling_v1_inputs.json",
+    "sha256": "2200be137aca1a6faa139637bf1215a872e9b8012444bad2a5c399b476cc4abc",
+    "path": [
+     "states",
+     "E",
+     "training",
+     "sequences"
+    ]
+   },
+   {
+    "label": "m4d_v4b_training_M",
+    "class": "training",
+    "file": "configs/diagnostics/es_v4b_sampling_v1_inputs.json",
+    "sha256": "2200be137aca1a6faa139637bf1215a872e9b8012444bad2a5c399b476cc4abc",
+    "path": [
+     "states",
+     "M",
+     "training",
+     "sequences"
+    ]
+   },
+   {
+    "label": "m4d_v4a_training",
+    "class": "training",
+    "file": "configs/diagnostics/es_v4a_fixed_state_v1_inputs.json",
+    "sha256": "bc6ec99fd6cd842fe34d16be535296fff158d8dd6455b9557ff4b13958c83c74",
+    "path": [
+     "training",
+     "sequences"
+    ]
+   },
+   {
+    "label": "m4d_v4a_elite",
+    "class": "training",
+    "file": "configs/diagnostics/es_v4a_fixed_state_v1_inputs.json",
+    "sha256": "bc6ec99fd6cd842fe34d16be535296fff158d8dd6455b9557ff4b13958c83c74",
+    "path": [
+     "elite",
+     "sequences"
+    ]
+   }
+  ]
+ },
+ "rule": {
+  "V-E": "128 distinct feasible sequences of the GA archive",
+  "V-M": "128 distinct feasible sequences of the archive snapshot that are not in the GA archive (every GA sequence is excluded, so that the panel holds later-discovered sequences only)",
+  "never_drawn": "a sequence of a protected set (development, confirmatory and fixed ES training prompts) or of a reserved set (the confirmation panels of M4D-V4B, which stay unused for their original purpose); a sequence of the other panel",
+  "stratification": "by exact fitness, in proportion to the fitness tiers of the panel's whole population (protected and reserved sequences included in the reference): a tier takes the whole part of its share, capped by what it has; the remaining slots go one at a time to the tier furthest below its share (ties: the lower tier)",
+  "within_a_tier": "uniformly without replacement, first from the sequences that were in no prompt set of M4D-V4A or V4B, then from those of their training sets (gradient panels, elite seeds), then from those of their held-out evaluation panels; overlap is recorded, eligibility is not changed",
+  "order": "the drawn sequences are put in a seeded random order, so that a block of 64 prompts is not a fitness tier",
+  "not_used": "no reward, sensitivity, gradient contribution, validation result or any other outcome of an earlier experiment enters the draw: membership of earlier prompt sets and exact fitness only"
+ }
+}

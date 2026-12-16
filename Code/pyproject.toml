@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llome-es"
+version = "0.0.1"
+description = "LLOME with evolution-strategies outer loop (IEOR E6617 project)"
+requires-python = ">=3.10"
+# torch is NOT pinned here: on Runpod it comes from the base image (CUDA-matched build).
+# See requirements.txt / docs/RUNPOD_SETUP.md.
+dependencies = [
+    "transformers==4.57.6",
+    "tokenizers==0.22.2",
+    "huggingface_hub==0.36.2",
+    "safetensors>=0.4",
+    "numpy>=1.26",
+    "botorch==0.11.1",  # for pytorch-holo's Ehrlich; holo itself is installed with --no-deps
+    "peft==0.22.0",  # LoRA adapters for SFT
+    "accelerate==1.16.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["gpu: requires a CUDA GPU and model download (deselect with -m 'not gpu')"]

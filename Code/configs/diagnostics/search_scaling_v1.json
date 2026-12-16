@@ -1,0 +1,743 @@
+{
+  "name": "search-scaling-v1",
+  "purpose": "Search-scaling diagnostics: can the gap to the original LLOME paper be reduced by restoring search breadth (more seeds) and sequential refinement depth (more steps), at fixed checkpoints and with the oracle-free maximum-likelihood search of the primary runs? S1: depth 4 (one and four independent blocks) against depth 10 and 16 from 64 seeds. S2: nested diverse panels of 64, 128, 192 and 200 seeds at depth 4, and 64 seeds with three blocks against 192 seeds with one. S3: 64 or 200 seeds at depth 4 or 10. S4: the paper's scale, 200 seeds, depth 10, six temperatures, ten samples. No adapter is trained; the complete candidate pools are scored offline on this study's own ledger.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-05"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "panels": {
+    "folder": "results/marge/search-scaling-panels-v1",
+    "sha256": {
+      "late-native": "98695f8145a08816036127af346905b6a9c2c7a161beefa4bc0228f796befcba",
+      "late-diverse": "bb51feb6e3043b9015e9afe86f348a0d5332328fadea40b3a9ed6168d595a6e2",
+      "round5-native": "a4af05a0fa37937ca901acc571096cd9a4ac0ad7d1c5838753bb928fdfb0e1a9",
+      "round5-diverse": "2ac6a20ca3a90e22102867ac303a38f3d203fdfa9e5c0d16a8d15ac998f539a2",
+      "frozen-native": "a98c26b9121707b871cc95d073ba488a2904d5eab2332f40c6cd473cc89fe36d"
+    }
+  },
+  "runs": {
+    "marge": {
+      "run": "results/marge/b5-pilot-v1-ext10",
+      "config_name": "b5-pilot-v1-ext10",
+      "ledger_sha256": "bdce749f0b9e2990958336a6af665f9c47b004b355a465e99ad1b9adc56e5600"
+    },
+    "frozen": {
+      "run": "results/marge/b5-pilot-frozen-v1-ext10",
+      "config_name": "b5-pilot-frozen-v1-ext10",
+      "ledger_sha256": "676969c27179b2c889356408eeaf63ee93dc2962cc3eb8fde525d685761dcb64"
+    }
+  },
+  "base": {
+    "sft_run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "file_sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "adapter_digest": "c0a70d035b9ef72258d56d8e83190f6a65d5e79ef2abaa5babf4a1e3d4a57479"
+  },
+  "models": {
+    "marge10": {
+      "title": "MargE round-10 adapter",
+      "folder": "checkpoints/marge/b5-pilot-v1-ext10/round_10",
+      "trained_by": "marge",
+      "after_round": 10,
+      "file_sha256": "58e6b216a87604ed498c942c2fed9f0dbe13960bcc27377413a0202fd5c58e9e",
+      "adapter_digest": "a4ade39acf14ffc78549035da309c5b906a7fd87e329735bebd94ffe1dd7f91b"
+    },
+    "marge05": {
+      "title": "MargE round-5 adapter",
+      "folder": "checkpoints/marge/b5-pilot-v1-ext10/round_05",
+      "trained_by": "marge",
+      "after_round": 5,
+      "file_sha256": "ebdde26f8af490000dee9b5e1b86d44cc925d14516329b0cbe262c7f315cc139",
+      "adapter_digest": "80bbee8aa9f912344a56ae9a948226897432ce83f73e78a5176b20f7ecccd5b8"
+    },
+    "sft": {
+      "title": "SFT adapter",
+      "file_sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+      "adapter_digest": "c0a70d035b9ef72258d56d8e83190f6a65d5e79ef2abaa5babf4a1e3d4a57479"
+    }
+  },
+  "combinations": {
+    "late-native": {
+      "model": "marge10",
+      "panel": "late-native",
+      "state": "late",
+      "title": "MargE round-10 adapter, native round-11 seeds",
+      "units": [
+        {
+          "tier": "core",
+          "family": "greedy",
+          "chunks": [
+            0
+          ],
+          "depth": 16
+        },
+        {
+          "tier": "core",
+          "family": "calibrated",
+          "chunks": [
+            0
+          ],
+          "replications": [
+            1,
+            2,
+            3
+          ],
+          "blocks": [
+            1
+          ],
+          "depth": 16
+        },
+        {
+          "tier": "core",
+          "family": "calibrated",
+          "chunks": [
+            0
+          ],
+          "replications": [
+            1,
+            2,
+            3
+          ],
+          "blocks": [
+            2,
+            3,
+            4
+          ],
+          "depth": 4
+        },
+        {
+          "tier": "core",
+          "family": "calibrated",
+          "chunks": [
+            0
+          ],
+          "replications": [
+            1
+          ],
+          "blocks": [
+            1
+          ],
+          "depth": 4,
+          "prefix_check": true
+        }
+      ]
+    },
+    "late-diverse": {
+      "model": "marge10",
+      "panel": "late-diverse",
+      "state": "late",
+      "title": "MargE round-10 adapter, diverse elite seeds",
+      "units": [
+        {
+          "tier": "core",
+          "family": "greedy",
+          "chunks": [
+            0
+          ],
+          "depth": 16
+        },
+        {
+          "tier": "core",
+          "family": "calibrated",
+          "chunks": [
+            0
+          ],
+          "replications": [
+            1,
+            2,
+            3
+          ],
+          "blocks": [
+            1
+          ],
+          "depth": 16
+        },
+        {
+          "tier": "core",
+          "family": "calibrated",
+          "chunks": [
+            0
+          ],
+          "replications": [
+            1,
+            2,
+            3
+          ],
+          "blocks": [
+            2,
+            3,
+            4
+          ],
+          "depth": 4
+        },
+        {
+          "tier": "core",
+          "family": "greedy",
+          "chunks": [
+            1,
+            2,
+            3
+          ],
+          "depth": 10
+        },
+        {
+          "tier": "core",
+          "family": "calibrated",
+          "chunks": [
+            1,
+            2,
+            3
+          ],
+          "replications": [
+            1,
+            2,
+            3
+          ],
+          "blocks": [
+            1
+          ],
+          "depth": 10
+        },
+        {
+          "tier": "core",
+          "family": "paper",
+          "chunks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "replications": [
+            1
+          ],
+          "blocks": [
+            1
+          ],
+          "depth": 10
+        },
+        {
+          "tier": "s4-extra",
+          "family": "paper",
+          "chunks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "replications": [
+            2,
+            3
+          ],
+          "blocks": [
+            1
+          ],
+          "depth": 10
+        }
+      ]
+    },
+    "round5-native": {
+      "model": "marge05",
+      "panel": "round5-native",
+      "state": "round5",
+      "title": "MargE round-5 adapter, native round-6 seeds",
+      "units": [
+        {
+          "tier": "core",
+          "family": "greedy",
+          "chunks": [
+            0
+          ],
+          "depth": 16
+        },
+        {
+          "tier": "core",
+          "family": "calibrated",
+          "chunks": [
+            0
+          ],
+          "replications": [
+            1,
+            2,
+            3
+          ],
+          "blocks": [
+            1
+          ],
+          "depth": 16
+        },
+        {
+          "tier": "core",
+          "family": "calibrated",
+          "chunks": [
+            0
+          ],
+          "replications": [
+            1,
+            2,
+            3
+          ],
+          "blocks": [
+            2,
+            3,
+            4
+          ],
+          "depth": 4
+        }
+      ]
+    },
+    "round5-diverse": {
+      "model": "marge05",
+      "panel": "round5-diverse",
+      "state": "round5",
+      "title": "MargE round-5 adapter, diverse elite seeds of the round-5 archive",
+      "units": [
+        {
+          "tier": "core",
+          "family": "greedy",
+          "chunks": [
+            0
+          ],
+          "depth": 16
+        },
+        {
+          "tier": "core",
+          "family": "calibrated",
+          "chunks": [
+            0
+          ],
+          "replications": [
+            1,
+            2,
+            3
+          ],
+          "blocks": [
+            1
+          ],
+          "depth": 16
+        },
+        {
+          "tier": "core",
+          "family": "calibrated",
+          "chunks": [
+            0
+          ],
+          "replications": [
+            1,
+            2,
+            3
+          ],
+          "blocks": [
+            2,
+            3,
+            4
+          ],
+          "depth": 4
+        },
+        {
+          "tier": "core",
+          "family": "greedy",
+          "chunks": [
+            1,
+            2,
+            3
+          ],
+          "depth": 10
+        },
+        {
+          "tier": "core",
+          "family": "calibrated",
+          "chunks": [
+            1,
+            2,
+            3
+          ],
+          "replications": [
+            1,
+            2,
+            3
+          ],
+          "blocks": [
+            1
+          ],
+          "depth": 10
+        },
+        {
+          "tier": "s4-extra",
+          "family": "paper",
+          "chunks": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "replications": [
+            1
+          ],
+          "blocks": [
+            1
+          ],
+          "depth": 10
+        }
+      ]
+    },
+    "frozen-native": {
+      "model": "sft",
+      "panel": "frozen-native",
+      "state": "frozen",
+      "title": "SFT adapter, native round-11 seeds of the frozen run",
+      "units": [
+        {
+          "tier": "core",
+          "family": "greedy",
+          "chunks": [
+            0
+          ],
+          "depth": 16
+        },
+        {
+          "tier": "core",
+          "family": "calibrated",
+          "chunks": [
+            0
+          ],
+          "replications": [
+            1,
+            2,
+            3
+          ],
+          "blocks": [
+            1
+          ],
+          "depth": 16
+        },
+        {
+          "tier": "core",
+          "family": "calibrated",
+          "chunks": [
+            0
+          ],
+          "replications": [
+            1,
+            2,
+            3
+          ],
+          "blocks": [
+            2,
+            3,
+            4
+          ],
+          "depth": 4
+        }
+      ]
+    }
+  },
+  "search": {
+    "continuation": "max_likelihood",
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "score_batch": 64,
+    "chunk": 64
+  },
+  "families": {
+    "calibrated": {
+      "key": 1,
+      "temperatures": [
+        0.8,
+        1.0
+      ],
+      "samples": 16
+    },
+    "paper": {
+      "key": 2,
+      "temperatures": [
+        0.6,
+        0.8,
+        1.0,
+        1.2,
+        1.4,
+        1.6
+      ],
+      "samples": 10
+    }
+  },
+  "decoding": {
+    "master_seed": 20261205,
+    "rule": "seed of a generation call = numpy.random.SeedSequence(master_seed, spawn_key=(family key, replication, chunk, block, round(1000 * temperature), depth)).generate_state(1)[0]; greedy calls (family key 0) ignore it. The same in every combination."
+  },
+  "tiers": [
+    "core",
+    "s4-extra"
+  ],
+  "pools": {
+    "n064-d04-b1": {
+      "family": "calibrated",
+      "seeds": 64,
+      "blocks": [
+        1
+      ],
+      "depth": 4,
+      "attempts": 8448,
+      "stochastic_attempts": 8192,
+      "roles": [
+        "S1-A",
+        "S2: 64 seeds",
+        "S3-A"
+      ]
+    },
+    "n064-d04-b4": {
+      "family": "calibrated",
+      "seeds": 64,
+      "blocks": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "depth": 4,
+      "attempts": 33024,
+      "stochastic_attempts": 32768,
+      "roles": [
+        "S1-B"
+      ]
+    },
+    "n064-d08-b1": {
+      "family": "calibrated",
+      "seeds": 64,
+      "blocks": [
+        1
+      ],
+      "depth": 8,
+      "attempts": 16896,
+      "stochastic_attempts": 16384,
+      "roles": [
+        "S1: depth 8"
+      ]
+    },
+    "n064-d10-b1": {
+      "family": "calibrated",
+      "seeds": 64,
+      "blocks": [
+        1
+      ],
+      "depth": 10,
+      "attempts": 21120,
+      "stochastic_attempts": 20480,
+      "roles": [
+        "S1-C",
+        "S3-B"
+      ]
+    },
+    "n064-d12-b1": {
+      "family": "calibrated",
+      "seeds": 64,
+      "blocks": [
+        1
+      ],
+      "depth": 12,
+      "attempts": 25344,
+      "stochastic_attempts": 24576,
+      "roles": [
+        "S1: depth 12"
+      ]
+    },
+    "n064-d16-b1": {
+      "family": "calibrated",
+      "seeds": 64,
+      "blocks": [
+        1
+      ],
+      "depth": 16,
+      "attempts": 33792,
+      "stochastic_attempts": 32768,
+      "roles": [
+        "S1-D"
+      ]
+    },
+    "n064-d04-b3": {
+      "family": "calibrated",
+      "seeds": 64,
+      "blocks": [
+        1,
+        2,
+        3
+      ],
+      "depth": 4,
+      "attempts": 24832,
+      "stochastic_attempts": 24576,
+      "roles": [
+        "S2: concentrated"
+      ]
+    },
+    "n128-d04-b1": {
+      "family": "calibrated",
+      "seeds": 128,
+      "blocks": [
+        1
+      ],
+      "depth": 4,
+      "attempts": 16896,
+      "stochastic_attempts": 16384,
+      "roles": [
+        "S2: 128 seeds"
+      ]
+    },
+    "n192-d04-b1": {
+      "family": "calibrated",
+      "seeds": 192,
+      "blocks": [
+        1
+      ],
+      "depth": 4,
+      "attempts": 25344,
+      "stochastic_attempts": 24576,
+      "roles": [
+        "S2: 192 seeds",
+        "S2: distributed"
+      ]
+    },
+    "n200-d04-b1": {
+      "family": "calibrated",
+      "seeds": 200,
+      "blocks": [
+        1
+      ],
+      "depth": 4,
+      "attempts": 26400,
+      "stochastic_attempts": 25600,
+      "roles": [
+        "S2: 200 seeds",
+        "S3-C"
+      ]
+    },
+    "n128-d10-b1": {
+      "family": "calibrated",
+      "seeds": 128,
+      "blocks": [
+        1
+      ],
+      "depth": 10,
+      "attempts": 42240,
+      "stochastic_attempts": 40960,
+      "roles": [
+        "S3: 128 seeds at depth 10"
+      ]
+    },
+    "n192-d10-b1": {
+      "family": "calibrated",
+      "seeds": 192,
+      "blocks": [
+        1
+      ],
+      "depth": 10,
+      "attempts": 63360,
+      "stochastic_attempts": 61440,
+      "roles": [
+        "S3: 192 seeds at depth 10"
+      ]
+    },
+    "n200-d10-b1": {
+      "family": "calibrated",
+      "seeds": 200,
+      "blocks": [
+        1
+      ],
+      "depth": 10,
+      "attempts": 66000,
+      "stochastic_attempts": 64000,
+      "roles": [
+        "S3-D"
+      ]
+    },
+    "paper-n064-d10": {
+      "family": "paper",
+      "seeds": 64,
+      "blocks": [
+        1
+      ],
+      "depth": 10,
+      "attempts": 39040,
+      "stochastic_attempts": 38400,
+      "roles": [
+        "S4: first 64 seeds"
+      ]
+    },
+    "paper-n200-d04": {
+      "family": "paper",
+      "seeds": 200,
+      "blocks": [
+        1
+      ],
+      "depth": 4,
+      "attempts": 48800,
+      "stochastic_attempts": 48000,
+      "roles": [
+        "S4: first four steps"
+      ]
+    },
+    "paper-n200-d10": {
+      "family": "paper",
+      "seeds": 200,
+      "blocks": [
+        1
+      ],
+      "depth": 10,
+      "attempts": 122000,
+      "stochastic_attempts": 120000,
+      "roles": [
+        "S4"
+      ]
+    }
+  },
+  "acquisition": {
+    "candidates": 2000,
+    "allowances": [
+      500,
+      1000,
+      2000,
+      4000
+    ],
+    "method": "priority",
+    "likelihood_filter": null,
+    "priority_seeds": {
+      "late": 557714539,
+      "round5": 212463509,
+      "frozen": 557714539
+    },
+    "repetitions": 200,
+    "seed": 0
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "oracle": {
+    "infeasible_reward": -1.0,
+    "budget": 1609120
+  }
+}

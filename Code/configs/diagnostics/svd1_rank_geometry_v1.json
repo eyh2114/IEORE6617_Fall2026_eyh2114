@@ -1,0 +1,37 @@
+{
+ "name": "svd1-rank-geometry-v1",
+ "version": 1,
+ "purpose": "Experiment SVD-1: geometry of the existing rank-scaling search space, before any SVD parameterization is implemented. For every LoRA layer of a frozen SFT adapter: the Gram matrix G = (B^T B) * (A A^T) of the rank components M_i = b_i a_i^T, the matrix C of their cosines, eigenvalues, condition numbers, component norms, numerical and effective rank and |B A|_F; heatmaps of C on one colour scale. CPU only, no base model loaded, zero oracle evaluations.",
+ "approval": {
+  "approved": true,
+  "date": "2026-12-09"
+ },
+ "checkpoints": [
+  {
+   "label": "160m-step98",
+   "base_model": "EleutherAI/pythia-160m",
+   "path": "checkpoints/sft/pilot-r16-lr1e-4-seed0/adapter_final",
+   "weights_sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+   "r": 16,
+   "lora_alpha": 32,
+   "modules": 12
+  },
+  {
+   "label": "1b-step98",
+   "base_model": "EleutherAI/pythia-1b",
+   "path": "checkpoints/sft/lora1b-r16-lr1e-4-seed0/adapter_step98",
+   "weights_sha256": "f7be65ca8aaa5bb6a7f89bedf814905bd62c2b893610b696446bf6d6f279e78e",
+   "r": 16,
+   "lora_alpha": 32,
+   "modules": 16
+  }
+ ],
+ "numerics": {
+  "dtype": "float64",
+  "rank_tolerance": "n * eps * largest eigenvalue"
+ },
+ "output": {
+  "folder": "results/es/svd1-rank-geometry-v1",
+  "figures": "docs/figures/svd1-rank-geometry-v1"
+ }
+}

@@ -1,0 +1,359 @@
+{
+ "name": "m4d-v4b-sampling-v1",
+ "kind": "diagnostic",
+ "purpose": "Fixed-state diagnostic of four design choices of isotropic ES at one generation budget (8,192 attempts per estimator): greedy against sampled decoding, antithetic against forward finite differences, and the split between perturbation directions and training prompts; at two states. Not an optimization run.",
+ "approval": {
+  "approved": true,
+  "date": "2026-12-10"
+ },
+ "checkpoint": {
+  "base_model": "EleutherAI/pythia-160m",
+  "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+  "run": "pilot-r16-lr1e-4-seed0",
+  "weights": "adapter_final",
+  "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+  "selected_in": "results/sft/selected_checkpoints.json (primary_es_initialization, step 98); the SFT initialization shared with the MargE runs"
+ },
+ "instance_id": "88085dad2b81cf74",
+ "parameterization": {
+  "name": "rank_scaling",
+  "dim": 192,
+  "map": "lora_B = lora_B_SFT * (1 + z), one coordinate per rank component, always relative to the immutable SFT adapter; lora_A and the base weights frozen"
+ },
+ "sources": {
+  "v3_arm_a": {
+   "folder": "results/es/m4d-v3-arm-a-v1",
+   "config_sha256": "2672f4d1e6dcf6992e91be05274ee61e1bcbf08f3dfea17f5bb5752feb7d105f",
+   "files": {
+    "archive.jsonl": "110ddc27938dca9e92a3c43e44868d83508a0faa390498ab64f6c922086f5cbc",
+    "checkpoint/rounds.json": "1d111512052545960f7665b122a275bf535d9ac889cf2ed9f9aa2830079a4454",
+    "rounds/round_02/collections.json": "78a9a78a7623fe58fbc9f4d17966e3ec715caa16ff53b2f59a9f265e44f31603",
+    "rounds/round_03/panel.json": "8e5114c44b93e9c5cfefada669ac5a1a3fca94ad041e4ba83c7eda20c42a1ba4"
+   }
+  },
+  "ga_run": "f2_seed50494-n1000-g10-ga50494-init50494",
+  "ga_sequences_sha256": "ce82345294174e9adf6657ff7fd660990eba3a17bceb1b16c4082186dd13001a",
+  "v4a_inputs": {
+   "file": "configs/diagnostics/es_v4a_fixed_state_v1_inputs.json",
+   "sha256": "bc6ec99fd6cd842fe34d16be535296fff158d8dd6455b9557ff4b13958c83c74",
+   "use": "the prompts of the panels and elite seeds of M4D-V4A, so that the held-out panels avoid them; no label, sequence or coordinate that M4D-V4A generated is read"
+  }
+ },
+ "inputs": {
+  "file": "configs/diagnostics/es_v4b_sampling_v1_inputs.json",
+  "sha256": "2200be137aca1a6faa139637bf1215a872e9b8012444bad2a5c399b476cc4abc"
+ },
+ "seed": {
+  "master": 2026121001,
+  "rule": "numpy.random.SeedSequence(master, spawn_key=(stream, *key)).generate_state(1)[0], stream the position in seed.streams",
+  "streams": [
+   "direction",
+   "panel",
+   "antithetic_decoding",
+   "forward_decoding",
+   "ambient_control",
+   "in_span_control",
+   "evaluation_decoding",
+   "analysis"
+  ],
+  "stream_use": {
+   "direction": "the direction bank of a state: key (state, index)",
+   "panel": "the draws of a state's panels: key (state, panel, draw); draw i a cell, 100 + i its deal into chunks, 1000 + c the order within chunk c",
+   "antithetic_decoding": "decoding of the stochastic antithetic collection: key (state, direction, replicate, chunk); shared by the two signs and by nothing else; the sign is not in the key",
+   "forward_decoding": "decoding of the stochastic forward collection: key (state, block, chunk); shared by the block's baseline and by every direction of the block; the direction is not in the key",
+   "ambient_control": "the ambient random controls: key (state, index)",
+   "in_span_control": "the coefficients of an estimator's in-span random control: key (state, estimator index)",
+   "evaluation_decoding": "decoding of the policies on the screening panel: key (state, temperature, replicate); the policy is not in the key",
+   "analysis": "bootstrap resampling in the analysis: key (index)"
+  },
+  "greedy": "greedy decoding draws nothing; the evaluator is given the seed 0, recorded as not used"
+ },
+ "states": {
+  "E": {
+   "mean": "zero",
+   "archive": "initial_ga",
+   "panel_rule": "fitness-stratified draws from the feasible GA archive"
+  },
+  "M": {
+   "mean": {
+    "source": "v3_arm_a",
+    "after_round": 2,
+    "z_sha256": "78dadeaf212b3db3"
+   },
+   "archive": {
+    "before_round": 3
+   },
+   "panel_rule": "the cohorts and the improvement-potential slots of M4D-V3, quotas scaled to the panel, fitness-stratified within every cohort and slot kind",
+   "quotas": {
+    "R": {
+     "eligible": 36,
+     "unrestricted": 12
+    },
+    "E": {
+     "eligible": 36,
+     "unrestricted": 12
+    },
+    "H": {
+     "eligible": 24,
+     "unrestricted": 8
+    }
+   },
+   "radii": [
+    4,
+    8
+   ]
+  }
+ },
+ "panels": {
+  "training": 128,
+  "chunk": 32,
+  "screening": 128,
+  "confirmation": 128
+ },
+ "gradient": {
+  "sigma": 0.1566,
+  "temperature": 0.6,
+  "reward": "mean_positive_improvement",
+  "candidates_per_prompt": 1,
+  "directions": 255,
+  "nominal_attempts": 8192,
+  "schedule": {
+   "antithetic": [
+    [
+     32,
+     128
+    ],
+    [
+     32,
+     64
+    ],
+    [
+     64,
+     32
+    ]
+   ],
+   "greedy_fd": [
+    [
+     63,
+     128
+    ],
+    [
+     64,
+     64
+    ],
+    [
+     128,
+     32
+    ]
+   ],
+   "stochastic_fd": [
+    [
+     60,
+     128
+    ],
+    [
+     64,
+     64
+    ],
+    [
+     128,
+     32
+    ]
+   ]
+  },
+  "fd_blocks": 4,
+  "reference": {
+   "directions": 32,
+   "prompts": 64,
+   "replicates": 2
+  },
+  "unit_directions": 8,
+  "estimators": [
+   {
+    "id": "G-AT-32",
+    "decoding": "greedy",
+    "estimator": "antithetic",
+    "prompts": 32,
+    "directions": 128,
+    "baselines": 0
+   },
+   {
+    "id": "G-AT-64",
+    "decoding": "greedy",
+    "estimator": "antithetic",
+    "prompts": 64,
+    "directions": 64,
+    "baselines": 0
+   },
+   {
+    "id": "G-AT-128",
+    "decoding": "greedy",
+    "estimator": "antithetic",
+    "prompts": 128,
+    "directions": 32,
+    "baselines": 0
+   },
+   {
+    "id": "G-FD-32",
+    "decoding": "greedy",
+    "estimator": "forward",
+    "prompts": 32,
+    "directions": 255,
+    "baselines": 1
+   },
+   {
+    "id": "G-FD-64",
+    "decoding": "greedy",
+    "estimator": "forward",
+    "prompts": 64,
+    "directions": 127,
+    "baselines": 1
+   },
+   {
+    "id": "G-FD-128",
+    "decoding": "greedy",
+    "estimator": "forward",
+    "prompts": 128,
+    "directions": 63,
+    "baselines": 1
+   },
+   {
+    "id": "S-AT-32",
+    "decoding": "stochastic",
+    "estimator": "antithetic",
+    "prompts": 32,
+    "directions": 128,
+    "baselines": 0
+   },
+   {
+    "id": "S-AT-64",
+    "decoding": "stochastic",
+    "estimator": "antithetic",
+    "prompts": 64,
+    "directions": 64,
+    "baselines": 0
+   },
+   {
+    "id": "S-AT-128",
+    "decoding": "stochastic",
+    "estimator": "antithetic",
+    "prompts": 128,
+    "directions": 32,
+    "baselines": 0
+   },
+   {
+    "id": "S-FD-32",
+    "decoding": "stochastic",
+    "estimator": "forward",
+    "prompts": 32,
+    "directions": 252,
+    "baselines": 4
+   },
+   {
+    "id": "S-FD-64",
+    "decoding": "stochastic",
+    "estimator": "forward",
+    "prompts": 64,
+    "directions": 124,
+    "baselines": 4
+   },
+   {
+    "id": "S-FD-128",
+    "decoding": "stochastic",
+    "estimator": "forward",
+    "prompts": 128,
+    "directions": 60,
+    "baselines": 4
+   },
+   {
+    "id": "REF-V3",
+    "decoding": "stochastic",
+    "estimator": "antithetic",
+    "prompts": 64,
+    "directions": 32,
+    "baselines": 0,
+    "replicates": 2
+   }
+  ]
+ },
+ "policies": {
+  "update_rms": 0.05,
+  "ambient_controls": 4,
+  "in_span_controls_per_estimator": 1
+ },
+ "evaluation": {
+  "temperatures": [
+   0.6,
+   0.8
+  ],
+  "primary_temperature": 0.8,
+  "replicates": 4,
+  "candidates_per_prompt": 4,
+  "greedy": true
+ },
+ "generation": {
+  "max_new_tokens": 80,
+  "batch_prompts": 64,
+  "top_p": 1.0,
+  "top_k": 0,
+  "precision": "float32"
+ },
+ "oracle": {
+  "infeasible_reward": -1.0,
+  "budget_per_state": 200576
+ },
+ "analysis": {
+  "bootstrap_draws": 10000
+ },
+ "numerics": {
+  "deterministic_algorithms": true,
+  "disable_tf32": true
+ },
+ "manifest": {
+  "device": "NVIDIA GeForce RTX 4090",
+  "packages": {
+   "torch": "2.8.0+cu129",
+   "transformers": "4.57.6",
+   "peft": "0.22.0",
+   "numpy": "2.5.4"
+  },
+  "numerics": {
+   "model_precision": "float32",
+   "parameter_dtypes": [
+    "torch.float32"
+   ],
+   "log_softmax_precision": "float64",
+   "autocast": false,
+   "cuda_matmul_allow_tf32": false,
+   "cudnn_allow_tf32": false,
+   "float32_matmul_precision": "highest",
+   "likelihood_attention_kernel": "math",
+   "deterministic_algorithms": true,
+   "cublas_workspace_config": ":4096:8",
+   "dropout_modules_active": 0,
+   "model_in_training_mode": false
+  }
+ },
+ "scheduled_generation_attempts": {
+  "gradient_by_family": {
+   "g_at": 16384,
+   "s_at": 16384,
+   "g_fd": 16384,
+   "s_fd": 16384,
+   "reference": 4096,
+   "total": 69632
+  },
+  "per_state": {
+   "gradient": 69632,
+   "evaluation_stochastic": 126976,
+   "evaluation_greedy": 3968,
+   "total": 200576
+  },
+  "states": 2,
+  "gradient": 139264,
+  "evaluation_stochastic": 253952,
+  "evaluation_greedy": 7936,
+  "total": 401152
+ },
+ "out_dir": "results/es/m4d-v4b-sampling-v1"
+}

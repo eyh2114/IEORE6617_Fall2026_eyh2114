@@ -1,0 +1,26 @@
+{
+  "name": "b5-pilot-v1-ext10-unselected-pools",
+  "purpose": "Did the candidate pools of the plateau rounds of the ten-round MargE arm hold sequences fitter than the ones the run found, which the uniform selection of 2,000 left out? The candidates of rounds 7 to 10 that were generated and not selected are scored after the fact, without generating anything.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-04"
+  },
+  "source": {
+    "run": "results/marge/b5-pilot-v1-ext10",
+    "config_name": "b5-pilot-v1-ext10",
+    "ledger_sha256": "bdce749f0b9e2990958336a6af665f9c47b004b355a465e99ad1b9adc56e5600"
+  },
+  "rounds": [7, 8, 9, 10],
+  "expected": {
+    "7": {"distinct_pool": 4152, "selected": 2000, "unselected": 2152},
+    "8": {"distinct_pool": 4014, "selected": 2000, "unselected": 2014},
+    "9": {"distinct_pool": 4065, "selected": 2000, "unselected": 2065},
+    "10": {"distinct_pool": 4066, "selected": 2000, "unselected": 2066}
+  },
+  "oracle": {
+    "instance_id": "88085dad2b81cf74",
+    "infeasible_reward": -1.0,
+    "budget": 8297
+  },
+  "likelihood_bins": 4
+}

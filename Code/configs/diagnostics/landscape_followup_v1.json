@@ -1,0 +1,29 @@
+{
+  "name": "landscape-followup-v1",
+  "purpose": "Part A of the second bottleneck instruction: complete the landscape diagnostics. Every double substitution of four representatives of the dominant MargE family (are there feasible improvements at Hamming distance two, how often, and through which intermediate single substitutions); motif relocation; neutral single substitutions that change the motif configuration, and what one more substitution reaches from them; and every single substitution of the 64 seeds each arm would have started its next round from.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-04"
+  },
+  "landscape": {
+    "folder": "results/marge/landscape-v1",
+    "landscape_json_sha256": "4396cfa9d2ca09e76f606e7bf059e14983c0083d04e291a699f9fed35746e5d0"
+  },
+  "panels": {
+    "folder": "results/marge/plateau-panels-v1",
+    "sha256": {
+      "marge": "98695f8145a08816036127af346905b6a9c2c7a161beefa4bc0228f796befcba",
+      "frozen": "a98c26b9121707b871cc95d073ba488a2904d5eab2332f40c6cd473cc89fe36d"
+    }
+  },
+  "plateau_fitness": 0.421875,
+  "double_substitutions": {
+    "arm": "marge",
+    "representatives": 4
+  },
+  "oracle": {
+    "instance_id": "88085dad2b81cf74",
+    "infeasible_reward": -1.0,
+    "budget": 5000000
+  }
+}

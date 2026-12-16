@@ -1,0 +1,158 @@
+{
+  "name": "product-svd-calibration-v1",
+  "kind": "diagnostic",
+  "version": 1,
+  "purpose": "ProductSVD parameterization (docs/ES_PRODUCT_SVD.md, docs/LLOME_PRODUCT_SVD_INSTRUCTIONS.md), Phase 4: behavioural perturbation calibration of three parameterizations of the primary ES checkpoint (rank scaling, additive ProductSVD, multiplicative ProductSVD) at three matched relative changes of the effective update. Generation and a teacher-forced logit diagnostic only: no sequence is scored, no oracle call, nothing is trained and no mean moves.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-10"
+  },
+  "checkpoint": {
+    "label": "160m-step98",
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "modules": 12,
+    "rank": 16,
+    "lora_alpha": 32,
+    "basis": {
+      "file": "data/es/product-svd-basis-v1/160m-step98.json",
+      "sha256": "781415db4ded8dca7c004f4c23b94bb5452054dd4150a19614eded47134edad2"
+    },
+    "selected_in": "results/sft/selected_checkpoints.json, checkpoints.primary_es_initialization: the SFT adapter every ES experiment starts from"
+  },
+  "ga": {
+    "run": "f2_seed50494-n1000-g10-ga50494-init50494",
+    "sequences_sha256": "ce82345294174e9adf6657ff7fd660990eba3a17bceb1b16c4082186dd13001a"
+  },
+  "exclusions": [
+    {
+      "file": "data/es/m4d-v5-validation-v1/exclusions.json",
+      "sha256": "835693c43a7f67c5dcffe2ddfcdf02edd0b6cd60a2a964364d4966203c58aa66",
+      "sequences_at": [
+        [
+          "sequences"
+        ]
+      ]
+    },
+    {
+      "file": "configs/diagnostics/es_v4b_sampling_v1_inputs.json",
+      "sha256": "2200be137aca1a6faa139637bf1215a872e9b8012444bad2a5c399b476cc4abc",
+      "sequences_at": [
+        [
+          "states",
+          "E",
+          "confirmation",
+          "sequences"
+        ],
+        [
+          "states",
+          "M",
+          "confirmation",
+          "sequences"
+        ]
+      ]
+    }
+  ],
+  "panel": {
+    "blocks": 2,
+    "radii": [
+      4,
+      8
+    ],
+    "quotas": {
+      "eligible": 48,
+      "unrestricted": 16
+    },
+    "use_prompts": 64
+  },
+  "inputs": {
+    "file": "configs/diagnostics/product_svd_calibration_v1_inputs.json",
+    "sha256": "2dd5b9387e969c3ea8716c9e1e1b5931e093c5f0346ca30aaca6696b9a14b717"
+  },
+  "seed": {
+    "master": 2026121002,
+    "rule": "numpy.random.SeedSequence(master, spawn_key=(stream, *key)).generate_state(1)[0], stream the position in seed.streams",
+    "streams": [
+      "panel",
+      "direction",
+      "decoding"
+    ]
+  },
+  "arms": [
+    "rank_scaling",
+    "product_svd_additive",
+    "product_svd_multiplicative"
+  ],
+  "targets": [
+    0.05,
+    0.15,
+    0.3
+  ],
+  "pairs": 8,
+  "responses": 2,
+  "temperature": 0.6,
+  "generation": {
+    "batch_prompts": 64,
+    "max_new_tokens": 80,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "float32",
+    "sequence_length": 32,
+    "num_states": 32
+  },
+  "logit_diagnostic": {
+    "chunk_prompts": 64
+  },
+  "bands": [
+    [
+      1,
+      4
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      9,
+      16
+    ]
+  ],
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "scheduled_generation_attempts": {
+    "perturbed": 18432,
+    "reference": 1024,
+    "total": 19456
+  },
+  "out_dir": "results/es/product-svd-calibration-v1"
+}

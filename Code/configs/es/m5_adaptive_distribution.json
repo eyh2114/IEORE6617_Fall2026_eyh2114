@@ -1,0 +1,300 @@
+{
+  "name": "m5-adaptive-distribution-v1",
+  "kind": "pilot",
+  "purpose": "Did covariance learning improve the quantity it optimizes: F(mu, l) = E_eps[J(mu + sigma exp(l) eps)], the mean positive-improvement reward of models drawn from each arm's search distribution, on the two fixed panels of M4D-V5 at 0.6, one candidate per prompt, for six cells (arm A's mean with the isotropic distribution; arm B's mean with its learned scales, with the isotropic distribution and with an isotropic distribution of the learned trace; arm C's mean with its learned scales and with the isotropic distribution) after round 5 (32 standardized directions, both signs: 64 models per cell, 98,304 attempts) and after round 15 (64 directions: 128 models per cell, 196,608 attempts), under common directions and decoding seeds. 294,912 attempts.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-12"
+  },
+  "checkpoint": {
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "selected_in": "results/sft/selected_checkpoints.json (primary_es_initialization, step 98); the SFT initialization shared with the MargE runs"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "parameterization": {
+    "name": "rank_scaling",
+    "dim": 192
+  },
+  "panels": {
+    "file": "data/es/m4d-v5-validation-v1/panels.json",
+    "sha256": "e751bb89da3188da9291af457032389c97fe62a928eaf31aefb7da6c165d1d86",
+    "exclusions_file": "data/es/m4d-v5-validation-v1/exclusions.json",
+    "exclusions_sha256": "835693c43a7f67c5dcffe2ddfcdf02edd0b6cd60a2a964364d4966203c58aa66",
+    "names": [
+      "V-E",
+      "V-M"
+    ],
+    "prompts_per_panel": 128,
+    "rule": "configs/es/m4d_v5_validation_panels.json",
+    "rule_sha256": "934009cf16f2c1505c40fc1ecf0aae4597c00a403a084d039fa38fcbacc2b6a1"
+  },
+  "arms": {
+    "A": {
+      "config": "configs/es/m5_adaptive_arm_a.json",
+      "config_sha256": "4f7dba53bea2b87fb4922f56b831b63f2bb14a85df58348de551eab3f365a8a0",
+      "folder": "results/es/m5-adaptive-arm-a-v1"
+    },
+    "B": {
+      "config": "configs/es/m5_adaptive_arm_b.json",
+      "config_sha256": "b7c55104934d3e992e17839cebbf1629267e9836bd331b2c2e6f106af3986185",
+      "folder": "results/es/m5-adaptive-arm-b-v1"
+    },
+    "C": {
+      "config": "configs/es/m5_adaptive_arm_c.json",
+      "config_sha256": "67f2cb96b77572b0f658474041bb3210923147def9fa59226bf503a7dd88b78a",
+      "folder": "results/es/m5-adaptive-arm-c-v1"
+    }
+  },
+  "sigma": 0.1566,
+  "cells": [
+    {
+      "cell": "A1",
+      "arm": "A",
+      "scales": "isotropic",
+      "purpose": "reference: the isotropic distribution of the original sigma around arm A's mean"
+    },
+    {
+      "cell": "B1",
+      "arm": "B",
+      "scales": "learned",
+      "purpose": "the complete adaptive distribution: arm B's mean with the scales it learned"
+    },
+    {
+      "cell": "B2",
+      "arm": "B",
+      "scales": "isotropic",
+      "purpose": "arm B's mean with all covariance adaptation removed"
+    },
+    {
+      "cell": "B3",
+      "arm": "B",
+      "scales": "matched_trace",
+      "purpose": "arm B's mean with an isotropic covariance of the learned trace (sigma_eff = sigma RMS(s_B)): the global scale without the anisotropy"
+    },
+    {
+      "cell": "C1",
+      "arm": "C",
+      "scales": "learned",
+      "purpose": "the complete normalized adaptive distribution: arm C's mean with the scales it learned (trace d sigma^2)"
+    },
+    {
+      "cell": "C2",
+      "arm": "C",
+      "scales": "isotropic",
+      "purpose": "arm C's mean with its learned anisotropy removed"
+    }
+  ],
+  "contrasts": [
+    {
+      "name": "B1 - B2",
+      "cells": [
+        "B1",
+        "B2"
+      ],
+      "measures": "total contribution of B's covariance adaptation"
+    },
+    {
+      "name": "B1 - B3",
+      "cells": [
+        "B1",
+        "B3"
+      ],
+      "measures": "contribution of anisotropy at matched trace"
+    },
+    {
+      "name": "B3 - B2",
+      "cells": [
+        "B3",
+        "B2"
+      ],
+      "measures": "contribution of global exploration magnitude"
+    },
+    {
+      "name": "C1 - C2",
+      "cells": [
+        "C1",
+        "C2"
+      ],
+      "measures": "contribution of normalized anisotropy"
+    },
+    {
+      "name": "B1 - A1",
+      "cells": [
+        "B1",
+        "A1"
+      ],
+      "measures": "overall distributional benefit of adaptive ES"
+    },
+    {
+      "name": "C1 - A1",
+      "cells": [
+        "C1",
+        "A1"
+      ],
+      "measures": "overall distributional benefit of normalized adaptive ES"
+    }
+  ],
+  "checkpoints": [
+    {
+      "round": 5,
+      "directions": 32
+    },
+    {
+      "round": 15,
+      "directions": 64
+    }
+  ],
+  "evaluation": {
+    "temperatures": [
+      0.6
+    ],
+    "candidates_per_prompt": 1,
+    "chunk": 128,
+    "reward": "mean_positive_improvement"
+  },
+  "analysis": {
+    "bootstrap": {
+      "resamples": 10000,
+      "interval": [
+        2.5,
+        97.5
+      ]
+    }
+  },
+  "generation": {
+    "max_new_tokens": 80,
+    "batch_prompts": 128,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "float32"
+  },
+  "seed": {
+    "master": 2026121209,
+    "streams": [
+      "direction",
+      "decoding",
+      "analysis"
+    ],
+    "rule": "numpy.random.SeedSequence(master, spawn_key=(stream, *key)).generate_state(1)[0], stream the position in seed.streams"
+  },
+  "oracle": {
+    "budget": 294912,
+    "infeasible_reward": -1.0
+  },
+  "scheduled_generation_attempts": {
+    "per_perturbed_model": 256,
+    "cells": 6,
+    "by_checkpoint": {
+      "5": 98304,
+      "15": 196608
+    },
+    "total": 294912
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "independent_of": {
+    "arms": [
+      {
+        "config": "configs/es/m4d_v5_arm_a.json",
+        "sha256": "c45f5edfc4581b13005c6ef2e957ca0b0129d1a9f76eba62b16b80de81c1f793"
+      },
+      {
+        "config": "configs/es/m4d_v5_arm_b.json",
+        "sha256": "509155061ad7854ea4e3499aea05d16600a3a31990e792a605a569408acd5adb"
+      },
+      {
+        "config": "configs/es/m4d_v5_arm_c.json",
+        "sha256": "0134ee1b5aa6b2c7660b044ee9ae75353cdc3c065d24140bad11340ee815e997"
+      },
+      {
+        "config": "configs/es/m4d_v5_arm_d.json",
+        "sha256": "5ebb517112116f67a190094d0e011433dc2cb12f1542156142fa5694d59ed6c5"
+      },
+      {
+        "config": "configs/es/m4d_v5_arm_e.json",
+        "sha256": "306008d8cd7e2e94de7660a2e96770a2c7f2b5d5afbfdf14f9343549cd34a999"
+      },
+      {
+        "config": "configs/es/m4d_v6_arm_a.json",
+        "sha256": "2725437e7b717ce1d222701d6bc72ce63c23157274501f1f06187c932d29f8b2"
+      },
+      {
+        "config": "configs/es/m4d_v6_arm_b.json",
+        "sha256": "1824d1470ff0b477e6aae0441555e966e632991af14e74f6858f73babd5f6ca0"
+      },
+      {
+        "config": "configs/es/m4d_v6_arm_c.json",
+        "sha256": "36866981db498b4ea264c8530b5899408de38e285f6e195a6d0e5979a56e848b"
+      },
+      {
+        "config": "configs/es/m4d_v7_arm_l.json",
+        "sha256": "8627b98403a9db4cc7f8df405785094bec13968bb03881e78793b8ddff6038f0"
+      },
+      {
+        "config": "configs/es/m4d_v7_arm_h.json",
+        "sha256": "2bce28ccdf3951f54f3cbe7c4da9ea1af27ff2a37bb238ab55bcb6192e1012ec"
+      },
+      {
+        "config": "configs/es/m5_adaptive_arm_a.json",
+        "sha256": "4f7dba53bea2b87fb4922f56b831b63f2bb14a85df58348de551eab3f365a8a0"
+      },
+      {
+        "config": "configs/es/m5_adaptive_arm_b.json",
+        "sha256": "b7c55104934d3e992e17839cebbf1629267e9836bd331b2c2e6f106af3986185"
+      },
+      {
+        "config": "configs/es/m5_adaptive_arm_c.json",
+        "sha256": "67f2cb96b77572b0f658474041bb3210923147def9fa59226bf503a7dd88b78a"
+      }
+    ],
+    "evaluations": [
+      {
+        "config": "configs/es/m4d_v5_validation.json",
+        "sha256": "88ab11072c3ab3b0d34e588f5704e367a7f0a7045b4c884197d262a6ad11659e"
+      },
+      {
+        "config": "configs/es/m4d_v6_validation.json",
+        "sha256": "62abe991d265e0719eb11361603bbc72a3a797a490f8308c5c01e408ccb59635"
+      },
+      {
+        "config": "configs/es/m4d_v7_validation.json",
+        "sha256": "7ff9fca4ad6196ab448da165bbd299d485c7eb93445795f8d63a723cc97856cf"
+      },
+      {
+        "config": "configs/es/m5_adaptive_validation.json",
+        "sha256": "e1d3916161e43f6b1749b41628852f42312bde97e445edf51e544dd6384dc33c"
+      }
+    ]
+  }
+}

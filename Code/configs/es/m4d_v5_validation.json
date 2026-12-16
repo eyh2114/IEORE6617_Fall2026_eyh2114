@@ -1,0 +1,136 @@
+{
+  "name": "m4d-v5-validation-v1",
+  "kind": "pilot",
+  "status": "The fixed validation of the M4D-V5 pilot (docs/ES_V5.md, docs/LLOME_ES_V5_INSTRUCTIONS.md, sections 10 to 12). Read-only on the arms: run once, after the five trajectories are complete. Never rewritten once written.",
+  "purpose": "Did a mean learn: the mean positive-improvement reward of the initial SFT mean and of every mean the five arms committed (26 checkpoints), on two fixed panels at 0.6 (primary) and 0.8, under matched decoding seeds; and the initial and the five final means again under fresh seeds. 106,496 monitoring and 24,576 endpoint attempts.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-10"
+  },
+  "checkpoint": {
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "selected_in": "results/sft/selected_checkpoints.json (primary_es_initialization, step 98); the SFT initialization shared with the MargE runs"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "parameterization": {
+    "name": "rank_scaling",
+    "dim": 192
+  },
+  "panels": {
+    "file": "data/es/m4d-v5-validation-v1/panels.json",
+    "sha256": "e751bb89da3188da9291af457032389c97fe62a928eaf31aefb7da6c165d1d86",
+    "exclusions_file": "data/es/m4d-v5-validation-v1/exclusions.json",
+    "exclusions_sha256": "835693c43a7f67c5dcffe2ddfcdf02edd0b6cd60a2a964364d4966203c58aa66",
+    "names": [
+      "V-E",
+      "V-M"
+    ],
+    "prompts_per_panel": 128,
+    "rule": "configs/es/m4d_v5_validation_panels.json",
+    "rule_sha256": "934009cf16f2c1505c40fc1ecf0aae4597c00a403a084d039fa38fcbacc2b6a1"
+  },
+  "arms": {
+    "A": {
+      "config": "configs/es/m4d_v5_arm_a.json",
+      "config_sha256": "c45f5edfc4581b13005c6ef2e957ca0b0129d1a9f76eba62b16b80de81c1f793",
+      "folder": "results/es/m4d-v5-arm-a-v1"
+    },
+    "B": {
+      "config": "configs/es/m4d_v5_arm_b.json",
+      "config_sha256": "509155061ad7854ea4e3499aea05d16600a3a31990e792a605a569408acd5adb",
+      "folder": "results/es/m4d-v5-arm-b-v1"
+    },
+    "C": {
+      "config": "configs/es/m4d_v5_arm_c.json",
+      "config_sha256": "0134ee1b5aa6b2c7660b044ee9ae75353cdc3c065d24140bad11340ee815e997",
+      "folder": "results/es/m4d-v5-arm-c-v1"
+    },
+    "D": {
+      "config": "configs/es/m4d_v5_arm_d.json",
+      "config_sha256": "5ebb517112116f67a190094d0e011433dc2cb12f1542156142fa5694d59ed6c5",
+      "folder": "results/es/m4d-v5-arm-d-v1"
+    },
+    "E": {
+      "config": "configs/es/m4d_v5_arm_e.json",
+      "config_sha256": "306008d8cd7e2e94de7660a2e96770a2c7f2b5d5afbfdf14f9343549cd34a999",
+      "folder": "results/es/m4d-v5-arm-e-v1"
+    }
+  },
+  "rounds": 5,
+  "evaluation": {
+    "temperatures": [
+      0.6,
+      0.8
+    ],
+    "replicates": 4,
+    "candidates_per_prompt": 2,
+    "chunk": 64,
+    "endpoint_replicates": 4,
+    "relative_change_minimum_baseline": 0.0005,
+    "reward": "mean_positive_improvement"
+  },
+  "generation": {
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "float32"
+  },
+  "seed": {
+    "master": 2026121055,
+    "streams": [
+      "panel",
+      "panel_order",
+      "monitor",
+      "endpoint",
+      "analysis"
+    ],
+    "rule": "numpy.random.SeedSequence(master, spawn_key=(stream, *key)).generate_state(1)[0], stream the position in seed.streams"
+  },
+  "oracle": {
+    "budget": 131072,
+    "infeasible_reward": -1.0
+  },
+  "scheduled_generation_attempts": {
+    "per_checkpoint": 4096,
+    "monitoring_checkpoints": 26,
+    "monitoring": 106496,
+    "endpoint_policies": 6,
+    "per_endpoint_policy": 4096,
+    "endpoint": 24576,
+    "total": 131072
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  }
+}

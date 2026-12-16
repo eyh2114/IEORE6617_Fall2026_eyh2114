@@ -1,0 +1,30 @@
+{
+  "name": "landscape-v1",
+  "purpose": "Experiment 3A of the post-extension search bottleneck investigation. What fitness 0.421875 is in terms of the oracle's motifs, what the sequences at that level look like in both arms, and whether any of 16 representative sequences per arm has a single-position substitution that is fitter.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-04"
+  },
+  "arms": {
+    "marge": {
+      "run": "results/marge/b5-pilot-v1-ext10",
+      "config_name": "b5-pilot-v1-ext10",
+      "ledger_sha256": "bdce749f0b9e2990958336a6af665f9c47b004b355a465e99ad1b9adc56e5600",
+      "diagnostic": "results/marge/b5-pilot-v1-ext10-unselected-pools"
+    },
+    "frozen": {
+      "run": "results/marge/b5-pilot-frozen-v1-ext10",
+      "config_name": "b5-pilot-frozen-v1-ext10",
+      "ledger_sha256": "676969c27179b2c889356408eeaf63ee93dc2962cc3eb8fde525d685761dcb64",
+      "diagnostic": "results/marge/b5-pilot-frozen-v1-ext10-unselected-pools"
+    }
+  },
+  "plateau_fitness": 0.421875,
+  "representatives": 16,
+  "context_levels_from": 0.28125,
+  "oracle": {
+    "instance_id": "88085dad2b81cf74",
+    "infeasible_reward": -1.0,
+    "budget": 31744
+  }
+}

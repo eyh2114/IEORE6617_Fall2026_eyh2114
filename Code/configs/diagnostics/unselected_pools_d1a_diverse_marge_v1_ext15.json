@@ -1,0 +1,53 @@
+{
+  "name": "d1a-diverse-marge-v1-ext15-unselected-pools",
+  "purpose": "Did the candidate pools of rounds 11 to 15 of the diversity-aware MargE arm (1A), in which the arm found nothing above 0.5625, hold fitter sequences that the selection of 2,000 left out, from seeds at 0.5625 or from less fit seeds? Every candidate of those rounds that was generated and not selected is scored after the fact, without generating anything.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-06"
+  },
+  "source": {
+    "run": "results/marge/d1a-diverse-marge-v1-ext15",
+    "config_name": "d1a-diverse-marge-v1-ext15",
+    "ledger_sha256": "e0685bf914063d47a32d92e487a8d5193ec7e31b729be8b5a3fda4ed9797ac67"
+  },
+  "rounds": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "expected": {
+    "11": {
+      "distinct_pool": 3852,
+      "selected": 2000,
+      "unselected": 1852
+    },
+    "12": {
+      "distinct_pool": 3565,
+      "selected": 2000,
+      "unselected": 1565
+    },
+    "13": {
+      "distinct_pool": 3509,
+      "selected": 2000,
+      "unselected": 1509
+    },
+    "14": {
+      "distinct_pool": 3812,
+      "selected": 2000,
+      "unselected": 1812
+    },
+    "15": {
+      "distinct_pool": 3881,
+      "selected": 2000,
+      "unselected": 1881
+    }
+  },
+  "oracle": {
+    "instance_id": "88085dad2b81cf74",
+    "infeasible_reward": -1.0,
+    "budget": 8619
+  },
+  "likelihood_bins": 4
+}

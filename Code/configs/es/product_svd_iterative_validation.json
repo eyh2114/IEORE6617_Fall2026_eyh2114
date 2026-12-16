@@ -1,0 +1,152 @@
+{
+  "name": "product-svd-iterative-validation-v1",
+  "kind": "pilot",
+  "status": "The fixed validation of the iterative multiplicative ProductSVD experiment (docs/ES_PRODUCT_SVD_ITERATIVE.md, docs/LLOME_PRODUCT_SVD_ITERATIVE_INSTRUCTIONS.md, section 3). Read-only on the arms: run once, after the two trajectories are complete. Never rewritten once written.",
+  "purpose": "Did a mean learn, in which space more: the mean positive-improvement reward of the initial SFT mean and of every mean the two arms committed in fifteen rounds (31 checkpoints), on the two fixed panels of M4D-V5 at 0.6 (primary) and 0.8 under the monitoring seeds of M4D-V5 and V6 (the same master seed and stream, so that the curves compare with V6's directly and the SFT mean repeats V6's evaluation of it); the initial mean and the two final means again under fresh seeds of a stream of their own (neither V5's nor V6's endpoint seeds). 126,976 monitoring and 12,288 endpoint attempts.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-11"
+  },
+  "checkpoint": {
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "selected_in": "results/sft/selected_checkpoints.json (primary_es_initialization, step 98); the SFT initialization shared with the MargE runs"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "parameterization": {
+    "name": "by_arm",
+    "dim": 192,
+    "arms": {
+      "A": "rank_scaling",
+      "B": "product_svd_multiplicative"
+    },
+    "basis": {
+      "file": "data/es/product-svd-basis-v1/160m-step98.json",
+      "sha256": "781415db4ded8dca7c004f4c23b94bb5452054dd4150a19614eded47134edad2"
+    }
+  },
+  "panels": {
+    "file": "data/es/m4d-v5-validation-v1/panels.json",
+    "sha256": "e751bb89da3188da9291af457032389c97fe62a928eaf31aefb7da6c165d1d86",
+    "exclusions_file": "data/es/m4d-v5-validation-v1/exclusions.json",
+    "exclusions_sha256": "835693c43a7f67c5dcffe2ddfcdf02edd0b6cd60a2a964364d4966203c58aa66",
+    "names": [
+      "V-E",
+      "V-M"
+    ],
+    "prompts_per_panel": 128,
+    "rule": "configs/es/m4d_v5_validation_panels.json",
+    "rule_sha256": "934009cf16f2c1505c40fc1ecf0aae4597c00a403a084d039fa38fcbacc2b6a1"
+  },
+  "arms": {
+    "A": {
+      "config": "configs/es/product_svd_iterative_arm_a.json",
+      "config_sha256": "b4e646e08e5b8f728ed01bf5e4a05c11e24293756da9f06aed772474cf9bf320",
+      "folder": "results/es/product-svd-iterative-arm-a-v1"
+    },
+    "B": {
+      "config": "configs/es/product_svd_iterative_arm_b.json",
+      "config_sha256": "6f9d46c036a47df13a80f4c50f94a1cadfd8cd1f366e5620d5dc967b9684a314",
+      "folder": "results/es/product-svd-iterative-arm-b-v1"
+    }
+  },
+  "rounds": 15,
+  "evaluation": {
+    "temperatures": [
+      0.6,
+      0.8
+    ],
+    "replicates": 4,
+    "candidates_per_prompt": 2,
+    "chunk": 64,
+    "endpoint_replicates": 4,
+    "relative_change_minimum_baseline": 0.0005,
+    "reward": "mean_positive_improvement"
+  },
+  "generation": {
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "float32"
+  },
+  "seed": {
+    "master": 2026121055,
+    "streams": [
+      "panel",
+      "panel_order",
+      "monitor",
+      "endpoint",
+      "analysis",
+      "endpoint_v6",
+      "endpoint_product_svd_iterative"
+    ],
+    "rule": "numpy.random.SeedSequence(master, spawn_key=(stream, *key)).generate_state(1)[0], stream the position in seed.streams",
+    "endpoint_stream": "endpoint_product_svd_iterative"
+  },
+  "oracle": {
+    "budget": 139264,
+    "infeasible_reward": -1.0
+  },
+  "scheduled_generation_attempts": {
+    "per_checkpoint": 4096,
+    "monitoring_checkpoints": 31,
+    "monitoring": 126976,
+    "endpoint_policies": 3,
+    "per_endpoint_policy": 4096,
+    "endpoint": 12288,
+    "total": 139264
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "derived_from": {
+    "config": "configs/es/m4d_v6_validation.json",
+    "sha256": "62abe991d265e0719eb11361603bbc72a3a797a490f8308c5c01e408ccb59635",
+    "differences": [
+      "name",
+      "status",
+      "purpose",
+      "approval",
+      "arms",
+      "parameterization (the space of every arm and the stored basis)",
+      "seed.streams (one appended)",
+      "seed.endpoint_stream",
+      "seed.note",
+      "external_policies (removed: the MargE adapters are not evaluated again)",
+      "oracle.budget",
+      "scheduled_generation_attempts",
+      "panels.note",
+      "derived_from"
+    ]
+  }
+}

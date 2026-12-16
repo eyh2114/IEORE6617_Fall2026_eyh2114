@@ -1,0 +1,49 @@
+{
+  "name": "oos-stage-c-initial-sft-v1",
+  "purpose": "Stage C of the out-of-sample Ehrlich benchmark study (docs/LLOME_EHRLICH_OOS_STAGE_C_INSTRUCTIONS.md; A5 and the amendment of docs/LLOME_EHRLICH_OOS_INSTRUCTIONS.md): the instance-specific SFT adapters of the three confirmation benchmarks OOS-03, OOS-04 and OOS-05, each on its own fixed panel of 256 held-out prompts, with the registry's protocol unchanged (direct generation, temperatures 0.8 and 1.0, 16 samples per prompt per temperature, decoding seeds 0, 1 and 2). The same measurement as oos-initial-sft-v1 made of the pilot benchmarks' adapters. A standardized measurement of the initializations: it selects no checkpoint and calibrates no temperature, and none of its outputs or labels reaches an optimization run. The archive panels of these benchmarks are evaluated with the run checkpoints (oos-stage-c-v1), as in Stage B.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-08"
+  },
+  "registry": "configs/benchmarks/ehrlich_oos_v1.json",
+  "out_root": "results/oos/eval",
+  "checkpoints": [
+    {
+      "id": "oos03-sft-initial",
+      "benchmark": "OOS-03",
+      "method": "sft_initialization",
+      "source": "registry",
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "oos04-sft-initial",
+      "benchmark": "OOS-04",
+      "method": "sft_initialization",
+      "source": "registry",
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "oos05-sft-initial",
+      "benchmark": "OOS-05",
+      "method": "sft_initialization",
+      "source": "registry",
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "comparisons": [],
+  "oracle": {
+    "budget_per_instance": 200000
+  }
+}

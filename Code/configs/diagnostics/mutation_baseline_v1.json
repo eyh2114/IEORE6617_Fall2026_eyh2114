@@ -1,0 +1,48 @@
+{
+  "name": "mutation-baseline-v1",
+  "purpose": "Part B of the second bottleneck instruction: a conventional mutation comparison. Uniform substitutions at Hamming distances one, two and four from the two fixed seed panels of the plateau state, ten independent replications each, 2,000 new unique oracle evaluations per replication.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-04"
+  },
+  "arms": {
+    "marge": {
+      "run": "results/marge/b5-pilot-v1-ext10",
+      "config_name": "b5-pilot-v1-ext10",
+      "ledger_sha256": "bdce749f0b9e2990958336a6af665f9c47b004b355a465e99ad1b9adc56e5600"
+    },
+    "frozen": {
+      "run": "results/marge/b5-pilot-frozen-v1-ext10",
+      "config_name": "b5-pilot-frozen-v1-ext10",
+      "ledger_sha256": "676969c27179b2c889356408eeaf63ee93dc2962cc3eb8fde525d685761dcb64"
+    }
+  },
+  "panels": {
+    "folder": "results/marge/plateau-panels-v1",
+    "sha256": {
+      "marge": "98695f8145a08816036127af346905b6a9c2c7a161beefa4bc0228f796befcba",
+      "frozen": "a98c26b9121707b871cc95d073ba488a2904d5eab2332f40c6cd473cc89fe36d"
+    }
+  },
+  "incumbent_fitness": 0.421875,
+  "distances": [
+    1,
+    2,
+    4
+  ],
+  "replications": 10,
+  "evaluations": 2000,
+  "seed": 0,
+  "thresholds": [
+    0.5,
+    0.5625,
+    0.75,
+    1.0
+  ],
+  "max_proposals_per_evaluation": 50,
+  "oracle": {
+    "instance_id": "88085dad2b81cf74",
+    "infeasible_reward": -1.0,
+    "budget": 120000
+  }
+}

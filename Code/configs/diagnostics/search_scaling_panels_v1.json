@@ -1,0 +1,41 @@
+{
+  "name": "search-scaling-panels-v1",
+  "purpose": "The seed panels of the search-scaling diagnostics. Three fixed states of the finished ten-round runs: the MargE run after round 10 (late), the MargE run after round 5, and the frozen-SFT run after round 10. For each state the native panel (the 64 seeds the runner selects for the next round), and for the two MargE states an ordered diverse panel of 200 seeds from the cumulative archive whose prefixes of 64, 128, 192 and 200 seeds are the nested panels.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-05"
+  },
+  "runs": {
+    "marge": {
+      "run": "results/marge/b5-pilot-v1-ext10",
+      "config_name": "b5-pilot-v1-ext10",
+      "ledger_sha256": "bdce749f0b9e2990958336a6af665f9c47b004b355a465e99ad1b9adc56e5600"
+    },
+    "frozen": {
+      "run": "results/marge/b5-pilot-frozen-v1-ext10",
+      "config_name": "b5-pilot-frozen-v1-ext10",
+      "ledger_sha256": "676969c27179b2c889356408eeaf63ee93dc2962cc3eb8fde525d685761dcb64"
+    }
+  },
+  "plateau_panels": {
+    "folder": "results/marge/plateau-panels-v1",
+    "sha256": {
+      "marge": "98695f8145a08816036127af346905b6a9c2c7a161beefa4bc0228f796befcba",
+      "frozen": "a98c26b9121707b871cc95d073ba488a2904d5eab2332f40c6cd473cc89fe36d"
+    }
+  },
+  "master_seed": 0,
+  "sizes": [64, 128, 192, 200],
+  "states": {
+    "late": {"run": "marge", "after_round": 10},
+    "round5": {"run": "marge", "after_round": 5},
+    "frozen": {"run": "frozen", "after_round": 10}
+  },
+  "panels": {
+    "late-native": {"state": "late", "policy": "native"},
+    "late-diverse": {"state": "late", "policy": "diverse", "seeds": 200},
+    "round5-native": {"state": "round5", "policy": "native"},
+    "round5-diverse": {"state": "round5", "policy": "diverse", "seeds": 200},
+    "frozen-native": {"state": "frozen", "policy": "native"}
+  }
+}

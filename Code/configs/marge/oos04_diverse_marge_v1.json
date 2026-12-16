@@ -1,0 +1,132 @@
+{
+  "name": "oos04-diverse-marge-v1",
+  "kind": "pilot",
+  "purpose": "Do the Pythia-160M methods calibrated on the development benchmark (instance 50494) generalize to an Ehrlich function they were never tuned on? A confirmation instance: the settings of the pilot runs oos01-diverse-marge-v1 and oos02-diverse-marge-v1 (those of the reference runs d1a-diverse-marge-v1-ext15 and d1b-diverse-frozen-v1-ext15), unchanged and not adjusted on the pilot's results, on benchmark OOS-04: 64 seeds chosen for fitness first and Hamming diversity among equals from the cumulative archive, four refinement steps, greedy plus 16 candidates at T 0.8 and at T 1.0 (8,448 attempts per round, 126,720 in fifteen rounds), the maximum-likelihood continuation rule, the model's candidates only, up to 2,000 selected per round by seeded priority and evaluated in the seeded order, PropEn pairs from the round's scored dataset only, one MargE epoch per round at alpha 1, lambda 0.2, learning rate 1e-6 and normalization batch 64, the stopping fitness 1.0, fifteen rounds in one run with a cap of 30,000 new evaluations. No setting was calibrated on this benchmark and none is to be: an undersized candidate pool is not backfilled, the temperatures and the training settings are not adjusted. One trajectory, master seed 0.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-08"
+  },
+  "benchmark": {
+    "registry": "configs/benchmarks/ehrlich_oos_v1.json",
+    "id": "OOS-04",
+    "instance": "f2_seed4128"
+  },
+  "checkpoint": {
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "oos04-f2_seed4128-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "42f18c9f50cbe6daec4f2276c150084014a5c7a519ac2d195128cb4bc1546196",
+    "selected_in": "configs/benchmarks/ehrlich_oos_v1.json (OOS-04, sft_checkpoint): the final one-epoch checkpoint of the benchmark's own SFT adapter, trained with the development benchmark's SFT configuration and training seed 0, as for the pilot benchmarks; no learning-rate sweep and no selection of a checkpoint"
+  },
+  "instance_id": "678ad45cd225deae",
+  "initial_archive": {
+    "ga_run": "f2_seed4128-n1000-g10-ga4128-init4128",
+    "sequences_sha256": "34a7cffcb549a11e9978c6aa61bf502ed5710c178cbf396cb0076115649d2893",
+    "historical_oracle": {
+      "oracle_calls_total": 10001,
+      "oracle_calls_unique": 1121,
+      "cache_hits": 8880
+    },
+    "use": "read-only: the initial scored dataset (the seeds of round 1 are chosen from its feasible sequences) and the initial labels of the oracle cache. Best fitness 0.09375, starting fitness 0.03125. No calibration, exploration or evaluation label is added."
+  },
+  "rounds": 15,
+  "seed_selection": {
+    "policy": "cumulative_diverse"
+  },
+  "search": {
+    "seeds": 64,
+    "depth": 4,
+    "samples": 16,
+    "temperatures": [
+      0.8,
+      1.0
+    ],
+    "greedy": true,
+    "continuation": "max_likelihood",
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "score_batch": 64,
+    "scheduled_generation_attempts_per_round": 8448
+  },
+  "selection": {
+    "candidates": 2000,
+    "method": "priority",
+    "likelihood_quantile": null
+  },
+  "acquisition": {
+    "channels": {
+      "llm": 2000
+    },
+    "evaluation_order": "seeded_priority"
+  },
+  "pairs": {
+    "max_distance": 0.25,
+    "n_neighbors": 30,
+    "max_proportion_infeasible": 0.1
+  },
+  "training": {
+    "learning_rate": 1e-06,
+    "lambda_reg": 0.2,
+    "alpha": 1.0,
+    "batch_size": 64,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "decomposition_every": 10,
+    "mode": "marge"
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "seed": {
+    "master": 0
+  },
+  "stopping": {
+    "fitness": 1.0
+  },
+  "oracle": {
+    "budget": 30000,
+    "infeasible_reward": -1.0
+  },
+  "checkpoints": {
+    "root": "checkpoints/marge"
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "paired_with": {
+    "configuration": "oos04-diverse-frozen-v1",
+    "role": "frozen-SFT control",
+    "out_dir": "results/marge/oos04-diverse-frozen-v1"
+  },
+  "run_with": [
+    "results/marge/oos03-diverse-marge-v1",
+    "results/marge/oos03-diverse-frozen-v1",
+    "results/marge/oos05-diverse-marge-v1",
+    "results/marge/oos05-diverse-frozen-v1",
+    "results/oos/eval"
+  ]
+}

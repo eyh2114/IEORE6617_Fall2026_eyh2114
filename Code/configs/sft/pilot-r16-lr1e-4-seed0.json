@@ -1,0 +1,19 @@
+{
+  "_comment": "M3C pilot, agreed 2026-12-01: one epoch of LoRA SFT on the frozen M3B dataset, float32.",
+  "model": "EleutherAI/pythia-160m",
+  "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+  "lora_rank": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "lora_targets": ["query_key_value"],
+  "learning_rate": 0.0001,
+  "batch_size": 16,
+  "grad_accum_steps": 1,
+  "epochs": 1,
+  "weight_decay": 0.01,
+  "warmup_steps": 0,
+  "bf16": false,
+  "seed": 0,
+  "eval_every": 10,
+  "checkpoint_every": 10
+}

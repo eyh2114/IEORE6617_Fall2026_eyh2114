@@ -1,0 +1,275 @@
+{
+  "name": "oos-stage-c-v1",
+  "purpose": "Stage C of the out-of-sample Ehrlich benchmark study (docs/LLOME_EHRLICH_OOS_STAGE_C_INSTRUCTIONS.md; the amendment of docs/LLOME_EHRLICH_OOS_INSTRUCTIONS.md): the conditional evaluation of the MargE arm's saved adapters on both fixed panels of each confirmation benchmark, on the checkpoint evaluation schedule of Stage B (configs/eval/oos_stage_b_v1.json), unchanged. Per benchmark: the initial SFT adapter and the final adapter of the MargE run with decoding seeds 0, 1 and 2, the adapters after rounds 5 and 10 with decoding seed 0; each on the independent panel (256 held-out prompts) and on the archive panel (the 64 seeds of round 1; an in-distribution diagnostic, reported apart, not held out from the SFT training data). The registry's protocol: direct generation, temperatures 0.8 and 1.0, 16 samples per prompt per temperature. The initial adapter's outputs on the independent panel are those of oos-stage-c-initial-sft-v1 (finished results, read and never regenerated). The frozen arm's adapter is the initial one in every round (verified by its digest in the run's record), so it is not evaluated again. A standardized measurement: it selects no checkpoint, calibrates no temperature, and none of its outputs or labels reaches an optimization run.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-08"
+  },
+  "registry": "configs/benchmarks/ehrlich_oos_v1.json",
+  "out_root": "results/oos/eval",
+  "checkpoints": [
+    {
+      "id": "oos03-sft-initial",
+      "benchmark": "OOS-03",
+      "method": "sft_initialization",
+      "source": "registry",
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "oos03-marge-round05",
+      "benchmark": "OOS-03",
+      "method": "marge",
+      "source": "marge_run",
+      "run": "results/marge/oos03-diverse-marge-v1",
+      "round": 5,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos03-marge-round10",
+      "benchmark": "OOS-03",
+      "method": "marge",
+      "source": "marge_run",
+      "run": "results/marge/oos03-diverse-marge-v1",
+      "round": 10,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos03-marge-final",
+      "benchmark": "OOS-03",
+      "method": "marge",
+      "source": "marge_run",
+      "run": "results/marge/oos03-diverse-marge-v1",
+      "round": "final",
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "oos04-sft-initial",
+      "benchmark": "OOS-04",
+      "method": "sft_initialization",
+      "source": "registry",
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "oos04-marge-round05",
+      "benchmark": "OOS-04",
+      "method": "marge",
+      "source": "marge_run",
+      "run": "results/marge/oos04-diverse-marge-v1",
+      "round": 5,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos04-marge-round10",
+      "benchmark": "OOS-04",
+      "method": "marge",
+      "source": "marge_run",
+      "run": "results/marge/oos04-diverse-marge-v1",
+      "round": 10,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos04-marge-final",
+      "benchmark": "OOS-04",
+      "method": "marge",
+      "source": "marge_run",
+      "run": "results/marge/oos04-diverse-marge-v1",
+      "round": "final",
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "oos05-sft-initial",
+      "benchmark": "OOS-05",
+      "method": "sft_initialization",
+      "source": "registry",
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "oos05-marge-round05",
+      "benchmark": "OOS-05",
+      "method": "marge",
+      "source": "marge_run",
+      "run": "results/marge/oos05-diverse-marge-v1",
+      "round": 5,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos05-marge-round10",
+      "benchmark": "OOS-05",
+      "method": "marge",
+      "source": "marge_run",
+      "run": "results/marge/oos05-diverse-marge-v1",
+      "round": 10,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos05-marge-final",
+      "benchmark": "OOS-05",
+      "method": "marge",
+      "source": "marge_run",
+      "run": "results/marge/oos05-diverse-marge-v1",
+      "round": "final",
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "comparisons": [
+    [
+      "oos03-marge-final",
+      "oos03-sft-initial"
+    ],
+    [
+      "oos03-marge-final@archive",
+      "oos03-sft-initial@archive"
+    ],
+    [
+      "oos03-marge-round05",
+      "oos03-sft-initial"
+    ],
+    [
+      "oos03-marge-round05@archive",
+      "oos03-sft-initial@archive"
+    ],
+    [
+      "oos03-marge-round10",
+      "oos03-sft-initial"
+    ],
+    [
+      "oos03-marge-round10@archive",
+      "oos03-sft-initial@archive"
+    ],
+    [
+      "oos04-marge-final",
+      "oos04-sft-initial"
+    ],
+    [
+      "oos04-marge-final@archive",
+      "oos04-sft-initial@archive"
+    ],
+    [
+      "oos04-marge-round05",
+      "oos04-sft-initial"
+    ],
+    [
+      "oos04-marge-round05@archive",
+      "oos04-sft-initial@archive"
+    ],
+    [
+      "oos04-marge-round10",
+      "oos04-sft-initial"
+    ],
+    [
+      "oos04-marge-round10@archive",
+      "oos04-sft-initial@archive"
+    ],
+    [
+      "oos05-marge-final",
+      "oos05-sft-initial"
+    ],
+    [
+      "oos05-marge-final@archive",
+      "oos05-sft-initial@archive"
+    ],
+    [
+      "oos05-marge-round05",
+      "oos05-sft-initial"
+    ],
+    [
+      "oos05-marge-round05@archive",
+      "oos05-sft-initial@archive"
+    ],
+    [
+      "oos05-marge-round10",
+      "oos05-sft-initial"
+    ],
+    [
+      "oos05-marge-round10@archive",
+      "oos05-sft-initial@archive"
+    ]
+  ],
+  "oracle": {
+    "budget_per_instance": 200000
+  }
+}

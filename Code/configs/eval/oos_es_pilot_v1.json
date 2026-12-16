@@ -1,0 +1,491 @@
+{
+  "name": "oos-es-pilot-v1",
+  "purpose": "Out-of-sample evaluation of isotropic ES (docs/LLOME_EHRLICH_OOS_ES_INSTRUCTIONS.md, section 8; docs/EHRLICH_OOS_ES.md), stage pilot (OOS-01, OOS-02): the conditional evaluation of the means the three ES configurations committed after rounds 5 and 10 (decoding seed 0) and after their last round (decoding seeds 0, 1 and 2) on both fixed panels of each benchmark, with the registered protocol, panels and decoding seeds of the MargE and SFT checkpoints (temperatures 0.8 and 1.0, 16 samples per prompt, direct generation, no refinement), so that an ES mean is compared with them prompt by prompt on common random numbers. Each mean is built from the benchmark's SFT adapter by rank scaling (source es_run) and never saved. The SFT and MargE checkpoints are not generated again: their stored records (results/oos/eval, never appended to) are read by the analysis. Own evaluation ledgers under results/oos/eval-es; a measurement, never a selection; no output or label of it reaches an optimizer or an archive.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-13"
+  },
+  "registry": "configs/benchmarks/ehrlich_oos_v1.json",
+  "out_root": "results/oos/eval-es",
+  "checkpoints": [
+    {
+      "id": "oos01-es-reference-round05",
+      "benchmark": "OOS-01",
+      "method": "es_reference",
+      "source": "es_run",
+      "run": "results/es/oos01-es-reference-v1",
+      "round": 5,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos01-es-reference-round10",
+      "benchmark": "OOS-01",
+      "method": "es_reference",
+      "source": "es_run",
+      "run": "results/es/oos01-es-reference-v1",
+      "round": 10,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos01-es-reference-final",
+      "benchmark": "OOS-01",
+      "method": "es_reference",
+      "source": "es_run",
+      "run": "results/es/oos01-es-reference-v1",
+      "round": "final",
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "oos01-es-largestep-round05",
+      "benchmark": "OOS-01",
+      "method": "es_largestep",
+      "source": "es_run",
+      "run": "results/es/oos01-es-largestep-v1",
+      "round": 5,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos01-es-largestep-round10",
+      "benchmark": "OOS-01",
+      "method": "es_largestep",
+      "source": "es_run",
+      "run": "results/es/oos01-es-largestep-v1",
+      "round": 10,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos01-es-largestep-final",
+      "benchmark": "OOS-01",
+      "method": "es_largestep",
+      "source": "es_run",
+      "run": "results/es/oos01-es-largestep-v1",
+      "round": "final",
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "oos01-es-greedy-round05",
+      "benchmark": "OOS-01",
+      "method": "es_greedy",
+      "source": "es_run",
+      "run": "results/es/oos01-es-greedy-v1",
+      "round": 5,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos01-es-greedy-round10",
+      "benchmark": "OOS-01",
+      "method": "es_greedy",
+      "source": "es_run",
+      "run": "results/es/oos01-es-greedy-v1",
+      "round": 10,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos01-es-greedy-final",
+      "benchmark": "OOS-01",
+      "method": "es_greedy",
+      "source": "es_run",
+      "run": "results/es/oos01-es-greedy-v1",
+      "round": "final",
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "oos02-es-reference-round05",
+      "benchmark": "OOS-02",
+      "method": "es_reference",
+      "source": "es_run",
+      "run": "results/es/oos02-es-reference-v1",
+      "round": 5,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos02-es-reference-round10",
+      "benchmark": "OOS-02",
+      "method": "es_reference",
+      "source": "es_run",
+      "run": "results/es/oos02-es-reference-v1",
+      "round": 10,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos02-es-reference-final",
+      "benchmark": "OOS-02",
+      "method": "es_reference",
+      "source": "es_run",
+      "run": "results/es/oos02-es-reference-v1",
+      "round": "final",
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "oos02-es-largestep-round05",
+      "benchmark": "OOS-02",
+      "method": "es_largestep",
+      "source": "es_run",
+      "run": "results/es/oos02-es-largestep-v1",
+      "round": 5,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos02-es-largestep-round10",
+      "benchmark": "OOS-02",
+      "method": "es_largestep",
+      "source": "es_run",
+      "run": "results/es/oos02-es-largestep-v1",
+      "round": 10,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos02-es-largestep-final",
+      "benchmark": "OOS-02",
+      "method": "es_largestep",
+      "source": "es_run",
+      "run": "results/es/oos02-es-largestep-v1",
+      "round": "final",
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "oos02-es-greedy-round05",
+      "benchmark": "OOS-02",
+      "method": "es_greedy",
+      "source": "es_run",
+      "run": "results/es/oos02-es-greedy-v1",
+      "round": 5,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos02-es-greedy-round10",
+      "benchmark": "OOS-02",
+      "method": "es_greedy",
+      "source": "es_run",
+      "run": "results/es/oos02-es-greedy-v1",
+      "round": 10,
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0
+      ]
+    },
+    {
+      "id": "oos02-es-greedy-final",
+      "benchmark": "OOS-02",
+      "method": "es_greedy",
+      "source": "es_run",
+      "run": "results/es/oos02-es-greedy-v1",
+      "round": "final",
+      "panels": [
+        "independent",
+        "archive"
+      ],
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "comparisons": [
+    [
+      "oos01-es-largestep-final",
+      "oos01-es-reference-final"
+    ],
+    [
+      "oos01-es-greedy-final",
+      "oos01-es-reference-final"
+    ],
+    [
+      "oos01-es-largestep-round05",
+      "oos01-es-reference-round05"
+    ],
+    [
+      "oos01-es-greedy-round05",
+      "oos01-es-reference-round05"
+    ],
+    [
+      "oos01-es-largestep-round10",
+      "oos01-es-reference-round10"
+    ],
+    [
+      "oos01-es-greedy-round10",
+      "oos01-es-reference-round10"
+    ],
+    [
+      "oos01-es-reference-final",
+      "oos01-es-reference-round05"
+    ],
+    [
+      "oos01-es-reference-final",
+      "oos01-es-reference-round10"
+    ],
+    [
+      "oos01-es-largestep-final",
+      "oos01-es-largestep-round05"
+    ],
+    [
+      "oos01-es-largestep-final",
+      "oos01-es-largestep-round10"
+    ],
+    [
+      "oos01-es-greedy-final",
+      "oos01-es-greedy-round05"
+    ],
+    [
+      "oos01-es-greedy-final",
+      "oos01-es-greedy-round10"
+    ],
+    [
+      "oos01-es-largestep-final@archive",
+      "oos01-es-reference-final@archive"
+    ],
+    [
+      "oos01-es-greedy-final@archive",
+      "oos01-es-reference-final@archive"
+    ],
+    [
+      "oos01-es-largestep-round05@archive",
+      "oos01-es-reference-round05@archive"
+    ],
+    [
+      "oos01-es-greedy-round05@archive",
+      "oos01-es-reference-round05@archive"
+    ],
+    [
+      "oos01-es-largestep-round10@archive",
+      "oos01-es-reference-round10@archive"
+    ],
+    [
+      "oos01-es-greedy-round10@archive",
+      "oos01-es-reference-round10@archive"
+    ],
+    [
+      "oos01-es-reference-final@archive",
+      "oos01-es-reference-round05@archive"
+    ],
+    [
+      "oos01-es-reference-final@archive",
+      "oos01-es-reference-round10@archive"
+    ],
+    [
+      "oos01-es-largestep-final@archive",
+      "oos01-es-largestep-round05@archive"
+    ],
+    [
+      "oos01-es-largestep-final@archive",
+      "oos01-es-largestep-round10@archive"
+    ],
+    [
+      "oos01-es-greedy-final@archive",
+      "oos01-es-greedy-round05@archive"
+    ],
+    [
+      "oos01-es-greedy-final@archive",
+      "oos01-es-greedy-round10@archive"
+    ],
+    [
+      "oos02-es-largestep-final",
+      "oos02-es-reference-final"
+    ],
+    [
+      "oos02-es-greedy-final",
+      "oos02-es-reference-final"
+    ],
+    [
+      "oos02-es-largestep-round05",
+      "oos02-es-reference-round05"
+    ],
+    [
+      "oos02-es-greedy-round05",
+      "oos02-es-reference-round05"
+    ],
+    [
+      "oos02-es-largestep-round10",
+      "oos02-es-reference-round10"
+    ],
+    [
+      "oos02-es-greedy-round10",
+      "oos02-es-reference-round10"
+    ],
+    [
+      "oos02-es-reference-final",
+      "oos02-es-reference-round05"
+    ],
+    [
+      "oos02-es-reference-final",
+      "oos02-es-reference-round10"
+    ],
+    [
+      "oos02-es-largestep-final",
+      "oos02-es-largestep-round05"
+    ],
+    [
+      "oos02-es-largestep-final",
+      "oos02-es-largestep-round10"
+    ],
+    [
+      "oos02-es-greedy-final",
+      "oos02-es-greedy-round05"
+    ],
+    [
+      "oos02-es-greedy-final",
+      "oos02-es-greedy-round10"
+    ],
+    [
+      "oos02-es-largestep-final@archive",
+      "oos02-es-reference-final@archive"
+    ],
+    [
+      "oos02-es-greedy-final@archive",
+      "oos02-es-reference-final@archive"
+    ],
+    [
+      "oos02-es-largestep-round05@archive",
+      "oos02-es-reference-round05@archive"
+    ],
+    [
+      "oos02-es-greedy-round05@archive",
+      "oos02-es-reference-round05@archive"
+    ],
+    [
+      "oos02-es-largestep-round10@archive",
+      "oos02-es-reference-round10@archive"
+    ],
+    [
+      "oos02-es-greedy-round10@archive",
+      "oos02-es-reference-round10@archive"
+    ],
+    [
+      "oos02-es-reference-final@archive",
+      "oos02-es-reference-round05@archive"
+    ],
+    [
+      "oos02-es-reference-final@archive",
+      "oos02-es-reference-round10@archive"
+    ],
+    [
+      "oos02-es-largestep-final@archive",
+      "oos02-es-largestep-round05@archive"
+    ],
+    [
+      "oos02-es-largestep-final@archive",
+      "oos02-es-largestep-round10@archive"
+    ],
+    [
+      "oos02-es-greedy-final@archive",
+      "oos02-es-greedy-round05@archive"
+    ],
+    [
+      "oos02-es-greedy-final@archive",
+      "oos02-es-greedy-round10@archive"
+    ]
+  ],
+  "oracle": {
+    "budget_per_instance": 200000
+  }
+}

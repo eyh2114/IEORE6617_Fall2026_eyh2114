@@ -1,0 +1,25 @@
+{
+  "name": "b5-pilot-frozen-v1-ext10-unselected-pools",
+  "purpose": "The candidates that rounds 8 to 10 of the ten-round frozen-SFT arm generated and did not select, scored after the fact without generating anything, so that the pools of the frozen arm's rounds without a rise are fully labelled for the offline acquisition comparisons of Experiment 2.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-04"
+  },
+  "source": {
+    "run": "results/marge/b5-pilot-frozen-v1-ext10",
+    "config_name": "b5-pilot-frozen-v1-ext10",
+    "ledger_sha256": "676969c27179b2c889356408eeaf63ee93dc2962cc3eb8fde525d685761dcb64"
+  },
+  "rounds": [8, 9, 10],
+  "expected": {
+    "8": {"distinct_pool": 3026, "selected": 2000, "unselected": 1026},
+    "9": {"distinct_pool": 2458, "selected": 2000, "unselected": 458},
+    "10": {"distinct_pool": 2513, "selected": 2000, "unselected": 513}
+  },
+  "oracle": {
+    "instance_id": "88085dad2b81cf74",
+    "infeasible_reward": -1.0,
+    "budget": 1997
+  },
+  "likelihood_bins": 4
+}

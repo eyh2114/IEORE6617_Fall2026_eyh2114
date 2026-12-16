@@ -1,0 +1,108 @@
+{
+  "name": "b5-pilot-v1",
+  "kind": "pilot",
+  "purpose": "Five rounds from the selected SFT adapter and the GA archive, fixed hyperparameters throughout: 64 seeds, four refinement steps, greedy plus 16 candidates at T 0.8 and at T 1.0 (8,448 attempts per round), the maximum-likelihood continuation rule, up to 2,000 distinct candidates scored per round by seeded priority, PropEn pairs from the round's scored dataset only, one MargE epoch at lambda 0.2 and learning rate 1e-6.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-04"
+  },
+  "checkpoint": {
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "selected_in": "results/sft/selected_checkpoints.json (primary_es_initialization, step 98); retained as the shared SFT initialization"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "initial_archive": {
+    "ga_run": "f2_seed50494-n1000-g10-ga50494-init50494",
+    "sequences_sha256": "ce82345294174e9adf6657ff7fd660990eba3a17bceb1b16c4082186dd13001a",
+    "historical_oracle": {
+      "oracle_calls_total": 10001,
+      "oracle_calls_unique": 1059,
+      "cache_hits": 8942
+    },
+    "use": "read-only: the initial scored dataset (seeds of round 1 are its fittest feasible sequences) and the initial labels of the oracle cache. Best fitness 0.09375. No calibration or exploration label is added."
+  },
+  "rounds": 5,
+  "search": {
+    "seeds": 64,
+    "depth": 4,
+    "samples": 16,
+    "temperatures": [
+      0.8,
+      1.0
+    ],
+    "greedy": true,
+    "continuation": "max_likelihood",
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "score_batch": 64,
+    "scheduled_generation_attempts_per_round": 8448
+  },
+  "selection": {
+    "candidates": 2000,
+    "method": "priority",
+    "likelihood_quantile": null
+  },
+  "pairs": {
+    "max_distance": 0.25,
+    "n_neighbors": 30,
+    "max_proportion_infeasible": 0.1
+  },
+  "training": {
+    "learning_rate": 1e-06,
+    "lambda_reg": 0.2,
+    "alpha": 1.0,
+    "batch_size": 64,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "decomposition_every": 10,
+    "mode": "marge"
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "seed": {
+    "master": 0
+  },
+  "oracle": {
+    "budget": 10000,
+    "infeasible_reward": -1.0
+  },
+  "checkpoints": {
+    "root": "checkpoints/marge"
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "paired_with": {
+    "configuration": "b5-pilot-frozen-v1",
+    "role": "frozen-SFT control",
+    "out_dir": "results/marge/b5-pilot-frozen-v1"
+  }
+}

@@ -1,0 +1,2570 @@
+{
+  "name": "ehrlich-oos-v1",
+  "purpose": "The central registry of the out-of-sample Ehrlich benchmarks (docs/EHRLICH_OOS.md). Every method compared on a benchmark (frozen SFT, MargE, isotropic ES, adaptive Gaussian ES) starts from the artifacts named here: it references this registry and reconstructs nothing. Written by scripts/ehrlich_oos.py registry --write from the files on disk; a recorded entry is immutable.",
+  "development_benchmark": {
+    "instance": "f2_seed50494",
+    "instance_id": "88085dad2b81cf74"
+  },
+  "seed_selection": {
+    "expression": "random.Random(20261208).sample(range(2, 100000), 5)",
+    "fixed_by": "fixed on 2026-12-08, before any instance was generated",
+    "excluded_as_already_used": [
+      0,
+      1,
+      50494
+    ]
+  },
+  "structure": {
+    "sequence_length": 32,
+    "alphabet_size": 32,
+    "motifs": 4,
+    "motif_length": 4,
+    "quantization": 4,
+    "optimal_fitness": 1.0
+  },
+  "ga": {
+    "num_particles": 1000,
+    "num_generations": 10,
+    "mutation_prob": 0.005,
+    "recombine_prob": 0.0882,
+    "survival_quantile": 0.1
+  },
+  "sft": {
+    "configuration": "configs/sft/oos-r16-lr1e-4-seed0.json",
+    "configuration_sha256": "403416f488e7f3f875c027cdd8d41c53f1cc154e5c542ec8d45250043907f250",
+    "training_seed": 0,
+    "checkpoint_rule": "the final one-epoch checkpoint (adapter_final); no learning-rate sweep and no selection of a checkpoint"
+  },
+  "evaluation": {
+    "prompt_seed_base": 4000000,
+    "prompts": 256,
+    "temperatures": [
+      0.8,
+      1.0
+    ],
+    "samples": 16,
+    "decoding_seeds": [
+      0,
+      1,
+      2
+    ],
+    "greedy": false,
+    "refinement": "none",
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "infeasible_reward": -1.0,
+    "min_prompts_per_stratum": 16,
+    "bootstrap": {
+      "resamples": 10000,
+      "seed": 0
+    },
+    "derived_decoding_seeds": {
+      "0": {
+        "T0.8": 2199526796,
+        "T1": 2750395284
+      },
+      "1": {
+        "T0.8": 1071131899,
+        "T1": 757181814
+      },
+      "2": {
+        "T0.8": 1331523605,
+        "T1": 3456993688
+      }
+    },
+    "derivation": "numpy.random.SeedSequence(entropy=decoding seed, spawn_key=(1000, 1 + index of the temperature)); the same for every checkpoint and benchmark",
+    "script": "scripts/panel_evaluation.py",
+    "panels": {
+      "independent": "the benchmark's evaluation_panel: 256 independently sampled feasible sequences, held out from the GA archive and the SFT pairs",
+      "archive": "the benchmark's archive_panel: the 64 seeds the configured seed policy selects for round 1, from the GA archive; an in-distribution diagnostic, reported separately, not held out from the SFT training data; its own diagnostic ledger"
+    },
+    "checkpoint_schedule": "the initial SFT adapter and the final adapter of a trained run with decoding seeds 0, 1 and 2; the adapters after rounds 5 and 10 with decoding seed 0; on both panels. A frozen run's adapter is the initial one in every round and is not evaluated again."
+  },
+  "optimization": {
+    "master_seed": 0,
+    "reference_configurations": [
+      "configs/marge/d1a_diverse_marge_v1_ext15.json",
+      "configs/marge/d1b_diverse_frozen_v1_ext15.json"
+    ],
+    "seed_schedule": "configs/benchmarks/ehrlich_oos_v1_seed_schedule.json",
+    "seed_schedule_sha256": "affa52b355ed08be6824cbc27ad7190047cada7be50be075fe0a44594c897207"
+  },
+  "environment": {
+    "manifest": {
+      "device": "NVIDIA GeForce RTX 4090",
+      "packages": {
+        "torch": "2.8.0+cu129",
+        "transformers": "4.57.6",
+        "peft": "0.22.0",
+        "numpy": "2.5.4"
+      },
+      "numerics": {
+        "model_precision": "float32",
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "log_softmax_precision": "float64",
+        "autocast": false,
+        "cuda_matmul_allow_tf32": false,
+        "cudnn_allow_tf32": false,
+        "float32_matmul_precision": "highest",
+        "likelihood_attention_kernel": "math",
+        "deterministic_algorithms": true,
+        "cublas_workspace_config": ":4096:8",
+        "dropout_modules_active": 0,
+        "model_in_training_mode": false
+      }
+    },
+    "numerics": {
+      "deterministic_algorithms": true,
+      "disable_tf32": true
+    }
+  },
+  "benchmarks": {
+    "OOS-01": {
+      "stage": "pilot",
+      "seeds": {
+        "oracle": 66984,
+        "initialization": 66984,
+        "ga": 66984,
+        "sft_training": 0,
+        "optimization_master": 0,
+        "sft_dataset": {
+          "tie": 0,
+          "filter": 0,
+          "split": 0
+        },
+        "evaluation_prompt_base": 4000000,
+        "evaluation_decoding": [
+          0,
+          1,
+          2
+        ]
+      },
+      "instance": {
+        "name": "f2_seed66984",
+        "path": "configs/ehrlich/f2_seed66984.json",
+        "instance_id": "518f12100d56ecf5",
+        "file_sha256": "e27ffe057a99eaf01037b1c081aa0f383ca0fe2b30e6cbad4143da366c96bb3e"
+      },
+      "ga_initialization": {
+        "status": "generated",
+        "path": "data/ga_init/f2_seed66984-n1000-g10-ga66984-init66984",
+        "experiment_id": "ga-init-f2_seed66984-n1000-g10-ga66984-init66984",
+        "config_fingerprint": "06a026b5ca65c33c",
+        "configuration": {
+          "num_particles": 1000,
+          "num_generations": 10,
+          "mutation_prob": 0.005,
+          "recombine_prob": 0.0882,
+          "survival_quantile": 0.1,
+          "ga_seed": 66984,
+          "init_seed": 66984
+        },
+        "sequences_sha256": "b9185b5ddd7e08bce19b9862d7a0aff0fd18bc33ce70e688ccdd5db75fdf6e51",
+        "summary_sha256": "de9b8e96e0c7686695ee74fae93f284bb62a13f7af7e800fe812c7302d63e108",
+        "ledger_sha256": "9cce72e9fa6b157c69b96ecccb19fee02427eec223cc0b4eb611411525caac53",
+        "ledger_in_git": false,
+        "starting_sequence": [
+          21,
+          10,
+          25,
+          23,
+          15,
+          30,
+          19,
+          5,
+          21,
+          10,
+          25,
+          22,
+          2,
+          18,
+          1,
+          5,
+          0,
+          8,
+          10,
+          29,
+          31,
+          11,
+          5,
+          21,
+          10,
+          19,
+          31,
+          18,
+          23,
+          24,
+          28,
+          28
+        ],
+        "starting_fitness": 0.00390625,
+        "best_fitness": 0.0078125,
+        "distinct_sequences": 1155,
+        "feasible_distinct_sequences": 709,
+        "sequences_above_the_start": 50,
+        "sequences_at_the_best_fitness": 50,
+        "fitness_of_distinct_sequences": [
+          {
+            "fitness": 0.0,
+            "count": 3
+          },
+          {
+            "fitness": 0.00390625,
+            "count": 656
+          },
+          {
+            "fitness": 0.0078125,
+            "count": 50
+          }
+        ],
+        "historical_oracle": {
+          "oracle_calls_total": 10001,
+          "oracle_calls_unique": 1155,
+          "cache_hits": 8846
+        },
+        "environment": {
+          "python": "3.13.14",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "torch": "2.15.0+cpu",
+          "numpy": "2.5.5",
+          "git": {
+            "commit": "bfb67f0563f32ab6650221e40a02ba20bfe26860",
+            "dirty": true
+          }
+        },
+        "created_utc": "2026-12-08T09:01:57+00:00"
+      },
+      "sft_dataset": {
+        "status": "built",
+        "path": "data/sft/f2_seed66984-n1000-g10-ga66984-init66984-v1",
+        "manifest_sha256": "82aebe9e2090c7ea0da92475b8f9a1b74cabedbbe8d416a536ce8fddb953a9d7",
+        "files": {
+          "candidates.jsonl": "5f506298eb95b4ebee971b15d74bd91a29a45e87e634fff4c08af1d31438b317",
+          "train.jsonl": "3e9efa7a5162afdf96b2d370e8df70f6bf35d93cefcb5584f09f828a7cc24009",
+          "val.jsonl": "1eb59d36ad6d26699b8c35f5d3f0cbc84cf6373fe2fde9da57bbf40e8388c1e2"
+        },
+        "construction": {
+          "max_distance": 0.25,
+          "n_neighbors": 30,
+          "max_proportion_infeasible": 0.1,
+          "tie_seed": 0,
+          "filter_seed": 0,
+          "split_seed": 0,
+          "validation_fraction": 0.05,
+          "control_code": "<inc>"
+        },
+        "source_ga_sequences_sha256": "b9185b5ddd7e08bce19b9862d7a0aff0fd18bc33ce70e688ccdd5db75fdf6e51",
+        "counts": {
+          "candidates": 13592,
+          "candidates_feasible_input": 1182,
+          "candidates_infeasible_input": 12410,
+          "infeasible_cap": 131,
+          "kept": 1313
+        },
+        "pairs": 1313,
+        "infeasible_to_feasible": 131,
+        "feasible_to_feasible": 1182,
+        "feasible_to_feasible_target_above_start": 1133,
+        "unique_inputs": 621,
+        "unique_targets": 197,
+        "unique_targets_above_start": 50,
+        "input_fitness": [
+          {
+            "value": 0.0,
+            "count": 50
+          },
+          {
+            "value": 0.00390625,
+            "count": 1132
+          },
+          {
+            "value": null,
+            "count": 131
+          }
+        ],
+        "target_fitness": [
+          {
+            "value": 0.0,
+            "count": 1
+          },
+          {
+            "value": 0.00390625,
+            "count": 175
+          },
+          {
+            "value": 0.0078125,
+            "count": 1137
+          }
+        ],
+        "improvement_feasible_to_feasible": [
+          {
+            "value": 0.00390625,
+            "count": 1181
+          },
+          {
+            "value": 0.0078125,
+            "count": 1
+          }
+        ],
+        "improvement_infeasible_to_feasible": [
+          {
+            "value": 0.0,
+            "count": 1
+          },
+          {
+            "value": 0.00390625,
+            "count": 126
+          },
+          {
+            "value": 0.0078125,
+            "count": 4
+          }
+        ],
+        "mean_hamming": 2.060929169840061,
+        "split": {
+          "train_pairs": 1247,
+          "val_pairs": 66,
+          "train_inputs": 592,
+          "val_inputs": 29,
+          "inputs_in_both": 0,
+          "prompts_in_both": 0,
+          "targets_in_both": 31,
+          "val_targets_not_in_train": 18
+        },
+        "oracle_queries_for_the_pairs": 0,
+        "environment": {
+          "python": "3.13.14",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "numpy": "2.5.5",
+          "git": {
+            "commit": "bfb67f0563f32ab6650221e40a02ba20bfe26860",
+            "dirty": true
+          }
+        }
+      },
+      "evaluation_panel": {
+        "status": "built",
+        "path": "data/sft/f2_seed66984-n1000-g10-ga66984-init66984-v1/eval_prompts.jsonl",
+        "sha256": "1376f5b81ecbccc0167c3e019edb35fbbb4cebe632724037f622c06761e39637",
+        "prompts": 256,
+        "ledger": "data/sft/f2_seed66984-n1000-g10-ga66984-init66984-v1/eval_prompts_ledger.jsonl",
+        "ledger_sha256": "25104b8a8263bf691902541412876136efe6ad87835ae6d006b29b598317ff89",
+        "sampling": "llome_es.data.sample_initial_sequence(oracle, seed), one feasible sequence per seed from the registered seed base upward; a draw that is a sequence of the GA archive (which holds every SFT input and target) or an earlier prompt is skipped (scripts/build_sft_dataset.py)",
+        "first_seed": 4000000,
+        "last_seed": 4000255,
+        "seeds_skipped": [],
+        "experiment_id": "eval-prompts-f2_seed66984-seeds4000000-n256",
+        "config_fingerprint": "85cb4d177b01bd0d",
+        "oracle": {
+          "oracle_calls_total": 256,
+          "oracle_calls_unique": 256,
+          "cache_hits": 0
+        },
+        "in_ga_archive": 0,
+        "in_training_pairs": 0,
+        "fitness": {
+          "mean": 0.0069427490234375,
+          "median": 0.0078125,
+          "max": 0.03125,
+          "zero": 53,
+          "by_value": [
+            {
+              "value": 0.0,
+              "count": 53
+            },
+            {
+              "value": 0.00390625,
+              "count": 68
+            },
+            {
+              "value": 0.0078125,
+              "count": 82
+            },
+            {
+              "value": 0.01171875,
+              "count": 5
+            },
+            {
+              "value": 0.015625,
+              "count": 43
+            },
+            {
+              "value": 0.0234375,
+              "count": 2
+            },
+            {
+              "value": 0.03125,
+              "count": 3
+            }
+          ]
+        }
+      },
+      "archive_panel": {
+        "status": "built",
+        "path": "data/eval_panels/f2_seed66984-archive-round1-seeds-v1/prompts.jsonl",
+        "sha256": "b44c2fe92891db615ddf0313ec8d639e43cb3d5cddb2fa7db65243e00e251930",
+        "prompts": 64,
+        "manifest": "data/eval_panels/f2_seed66984-archive-round1-seeds-v1/manifest.json",
+        "manifest_sha256": "3ce1d1378575c8e98666f809f18278b33b62c0168f72e8c8e4bc4820d80898a6",
+        "ordered_sequences_sha256": "f22065fb86eb19374c367826d72a823ce627028081ef5e1169bec0b817ae7ee6",
+        "source_ga_sequences_sha256": "b9185b5ddd7e08bce19b9862d7a0aff0fd18bc33ce70e688ccdd5db75fdf6e51",
+        "selector": {
+          "policy": "cumulative_diverse",
+          "version": 1,
+          "seeds": 64,
+          "round": 1,
+          "master_seed": 0,
+          "stream": "diverse_seed_selection",
+          "seed": 3682409895
+        },
+        "selector_configuration": "configs/marge/oos01_diverse_marge_v1.json",
+        "selector_configuration_sha256": "e87b5c48a1f6fa53db4d823be20764f1b63dc0c292146fe3a7fd3a0503a56040",
+        "round_one_seeds_file_sha256": "3b6872086bd16fff4fef3959709b8d6903567cc49f1b9a22e723fefecca4978b",
+        "new_oracle_evaluations": 0,
+        "fitness": {
+          "mean": 0.0069580078125,
+          "min": 0.00390625,
+          "max": 0.0078125,
+          "by_value": [
+            {
+              "value": 0.00390625,
+              "count": 14
+            },
+            {
+              "value": 0.0078125,
+              "count": 50
+            }
+          ]
+        },
+        "overlap": {
+          "sft_train_inputs": 5,
+          "sft_train_targets": 50,
+          "sft_val_inputs": 0,
+          "sft_val_targets": 24,
+          "in_any_sft_pair": 55,
+          "independent_panel": 0,
+          "sft_dataset": "data/sft/f2_seed66984-n1000-g10-ga66984-init66984-v1"
+        },
+        "role": "in-distribution diagnostic: the seeds of round 1; GA-archive sequences, not held out from the SFT training data"
+      },
+      "sft_checkpoint": {
+        "run": "oos01-f2_seed66984-r16-lr1e-4-seed0",
+        "path": "checkpoints/sft/oos01-f2_seed66984-r16-lr1e-4-seed0/adapter_final",
+        "configuration": "configs/sft/oos-r16-lr1e-4-seed0.json",
+        "checkpoint": "adapter_final: the adapter after the one epoch",
+        "training_round": 0,
+        "optimization_oracle_evaluations": 0,
+        "in_git": false,
+        "status": "trained",
+        "weights_sha256": "f3d0b50cb29cb28877e63c514cf7b908b5922e5e0e0b7b80d2b4d0a46c52c4e6",
+        "run_json_sha256": "d1e9ed06650436cc09726d0d64a68fb958cd27095e2769a146b8602b4649e505",
+        "record": "results/sft/oos01-f2_seed66984-r16-lr1e-4-seed0/train_run.json",
+        "record_sha256": "d1e9ed06650436cc09726d0d64a68fb958cd27095e2769a146b8602b4649e505",
+        "base_model": "EleutherAI/pythia-160m",
+        "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+        "lora": {
+          "rank": 16,
+          "alpha": 32,
+          "dropout": 0.05,
+          "target_modules": [
+            "query_key_value"
+          ]
+        },
+        "trainable_parameters": 589824,
+        "train_examples": 1247,
+        "val_examples": 66,
+        "steps": 78,
+        "initial_val_loss": 0.607575951200543,
+        "final_val_loss": 0.19403800910169428,
+        "final_train_loss": 0.21790961921215057,
+        "gpu_seconds": 3.293,
+        "device": "cuda",
+        "packages": {
+          "torch": "2.8.0+cu129",
+          "transformers": "4.57.6",
+          "peft": "0.22.0",
+          "accelerate": "1.16.0",
+          "tokenizers": "0.22.2",
+          "numpy": "2.5.4"
+        },
+        "git": {
+          "commit": "036e835f79a79a89a1cce0ae85262eb92a80e53d",
+          "dirty": false,
+          "tracked_files_modified": false
+        }
+      },
+      "optimization_runs": {
+        "oos01-diverse-marge-v1": {
+          "configuration": "configs/marge/oos01_diverse_marge_v1.json",
+          "configuration_sha256": "e87b5c48a1f6fa53db4d823be20764f1b63dc0c292146fe3a7fd3a0503a56040",
+          "mode": "marge",
+          "out_dir": "results/marge/oos01-diverse-marge-v1",
+          "adapters": "checkpoints/marge/oos01-diverse-marge-v1",
+          "status": "finished",
+          "run_json_sha256": "22a3aa8ad4d48007f99dd75de35478dd1639520404b10719f5c733e7eeff3565",
+          "ledger_sha256": "225449ab02dcd01fc375e2c0a192e4197b9bcf1a0cf600e8923bcf2b2269b3ac",
+          "ledger_in_git": false,
+          "completed_rounds": 15,
+          "new_oracle_evaluations": 29425,
+          "best_fitness": 0.28125,
+          "generation_attempts": 126720,
+          "experiment_id": "marge-iterative-oos01-diverse-marge-v1",
+          "config_fingerprint": "a9e95d5ecd83c03e",
+          "initial_adapter": "a5144731fb7829a0e8ad765eae55ac91f129b389e2aa42c945449cbbe080a456",
+          "final_adapter": "2fd05202ea94e3737cab58ec436d62dc6c1845d31cdd7bf363162362431c0a08",
+          "adapters_saved": [
+            "round_01",
+            "round_02",
+            "round_03",
+            "round_04",
+            "round_05",
+            "round_06",
+            "round_07",
+            "round_08",
+            "round_09",
+            "round_10",
+            "round_11",
+            "round_12",
+            "round_13",
+            "round_14",
+            "round_15"
+          ]
+        },
+        "oos01-diverse-frozen-v1": {
+          "configuration": "configs/marge/oos01_diverse_frozen_v1.json",
+          "configuration_sha256": "36e178ce8329d23ccc6345183ac2a49e85e1171219ded470ce0af89d21297491",
+          "mode": "frozen",
+          "out_dir": "results/marge/oos01-diverse-frozen-v1",
+          "adapters": null,
+          "status": "finished",
+          "run_json_sha256": "6116d3eb39b60fcf81d97fbf3578e75003088203bd478a5d048f6dad0fc2c27b",
+          "ledger_sha256": "c76d7b90654bc0030bfda1682e0e6731e0621beb046e1754e070ae0204a73c0e",
+          "ledger_in_git": false,
+          "completed_rounds": 15,
+          "new_oracle_evaluations": 29326,
+          "best_fitness": 0.421875,
+          "generation_attempts": 126720,
+          "experiment_id": "marge-iterative-oos01-diverse-frozen-v1",
+          "config_fingerprint": "289ee80dc6ab0c48",
+          "initial_adapter": "a5144731fb7829a0e8ad765eae55ac91f129b389e2aa42c945449cbbe080a456",
+          "final_adapter": "a5144731fb7829a0e8ad765eae55ac91f129b389e2aa42c945449cbbe080a456",
+          "adapters_saved": []
+        }
+      }
+    },
+    "OOS-02": {
+      "stage": "pilot",
+      "seeds": {
+        "oracle": 21911,
+        "initialization": 21911,
+        "ga": 21911,
+        "sft_training": 0,
+        "optimization_master": 0,
+        "sft_dataset": {
+          "tie": 0,
+          "filter": 0,
+          "split": 0
+        },
+        "evaluation_prompt_base": 4000000,
+        "evaluation_decoding": [
+          0,
+          1,
+          2
+        ]
+      },
+      "instance": {
+        "name": "f2_seed21911",
+        "path": "configs/ehrlich/f2_seed21911.json",
+        "instance_id": "f410d9b7bf650d33",
+        "file_sha256": "3500d6edbf0f9c60a0745ab9ae5b20421c95ad7b7155d6ff87090d78afffd396"
+      },
+      "ga_initialization": {
+        "status": "generated",
+        "path": "data/ga_init/f2_seed21911-n1000-g10-ga21911-init21911",
+        "experiment_id": "ga-init-f2_seed21911-n1000-g10-ga21911-init21911",
+        "config_fingerprint": "ed88a4ee0ae9f52e",
+        "configuration": {
+          "num_particles": 1000,
+          "num_generations": 10,
+          "mutation_prob": 0.005,
+          "recombine_prob": 0.0882,
+          "survival_quantile": 0.1,
+          "ga_seed": 21911,
+          "init_seed": 21911
+        },
+        "sequences_sha256": "38336f14a8137092dbd9cea291aab82e1fd9b6fa0a880d4bd331d07fa3426317",
+        "summary_sha256": "7262b19f2de4b1a1151af1b60a9ecbd2d1f5526cd2812d94fb4aad2ca0d0ae4e",
+        "ledger_sha256": "e3c84c1c21d013a393fd47bd705da9030f33f2f96d7be41cb90e66ce84837eee",
+        "ledger_in_git": false,
+        "starting_sequence": [
+          8,
+          4,
+          5,
+          22,
+          25,
+          7,
+          27,
+          1,
+          31,
+          1,
+          2,
+          13,
+          28,
+          31,
+          1,
+          2,
+          10,
+          5,
+          28,
+          31,
+          1,
+          2,
+          13,
+          28,
+          31,
+          1,
+          30,
+          23,
+          9,
+          30,
+          13,
+          5
+        ],
+        "starting_fitness": 0.0,
+        "best_fitness": 0.046875,
+        "distinct_sequences": 1089,
+        "feasible_distinct_sequences": 623,
+        "sequences_above_the_start": 76,
+        "sequences_at_the_best_fitness": 3,
+        "fitness_of_distinct_sequences": [
+          {
+            "fitness": 0.0,
+            "count": 547
+          },
+          {
+            "fitness": 0.0078125,
+            "count": 1
+          },
+          {
+            "fitness": 0.01171875,
+            "count": 61
+          },
+          {
+            "fitness": 0.0234375,
+            "count": 11
+          },
+          {
+            "fitness": 0.046875,
+            "count": 3
+          }
+        ],
+        "historical_oracle": {
+          "oracle_calls_total": 10001,
+          "oracle_calls_unique": 1089,
+          "cache_hits": 8912
+        },
+        "environment": {
+          "python": "3.13.14",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "torch": "2.15.0+cpu",
+          "numpy": "2.5.5",
+          "git": {
+            "commit": "bfb67f0563f32ab6650221e40a02ba20bfe26860",
+            "dirty": true
+          }
+        },
+        "created_utc": "2026-12-08T09:01:59+00:00"
+      },
+      "sft_dataset": {
+        "status": "built",
+        "path": "data/sft/f2_seed21911-n1000-g10-ga21911-init21911-v1",
+        "manifest_sha256": "1685d80d481432020853f87b21d6ddf67767f9865d81d81d71f4cc1ce0526621",
+        "files": {
+          "candidates.jsonl": "84980f96d13213c1c3ba3913aecebd19dfd1d3a56c1cf4ff0c308ef76737c853",
+          "train.jsonl": "5d0751bbe955a87cf6ed45fe66e4d818003a7a35aa02e96653f8cb48907fd161",
+          "val.jsonl": "8aba03ae7defb82ddf470fb790ed3a18bb37d60fc3520a45636f5dd4a6877b14"
+        },
+        "construction": {
+          "max_distance": 0.25,
+          "n_neighbors": 30,
+          "max_proportion_infeasible": 0.1,
+          "tie_seed": 0,
+          "filter_seed": 0,
+          "split_seed": 0,
+          "validation_fraction": 0.05,
+          "control_code": "<inc>"
+        },
+        "source_ga_sequences_sha256": "38336f14a8137092dbd9cea291aab82e1fd9b6fa0a880d4bd331d07fa3426317",
+        "counts": {
+          "candidates": 13803,
+          "candidates_feasible_input": 1680,
+          "candidates_infeasible_input": 12123,
+          "infeasible_cap": 187,
+          "kept": 1867
+        },
+        "pairs": 1867,
+        "infeasible_to_feasible": 187,
+        "feasible_to_feasible": 1680,
+        "feasible_to_feasible_target_above_start": 1680,
+        "unique_inputs": 650,
+        "unique_targets": 205,
+        "unique_targets_above_start": 76,
+        "input_fitness": [
+          {
+            "value": 0.0,
+            "count": 1652
+          },
+          {
+            "value": 0.01171875,
+            "count": 28
+          },
+          {
+            "value": null,
+            "count": 187
+          }
+        ],
+        "target_fitness": [
+          {
+            "value": 0.0,
+            "count": 164
+          },
+          {
+            "value": 0.0078125,
+            "count": 19
+          },
+          {
+            "value": 0.01171875,
+            "count": 1344
+          },
+          {
+            "value": 0.0234375,
+            "count": 274
+          },
+          {
+            "value": 0.046875,
+            "count": 66
+          }
+        ],
+        "improvement_feasible_to_feasible": [
+          {
+            "value": 0.0078125,
+            "count": 19
+          },
+          {
+            "value": 0.01171875,
+            "count": 1345
+          },
+          {
+            "value": 0.0234375,
+            "count": 251
+          },
+          {
+            "value": 0.03515625,
+            "count": 8
+          },
+          {
+            "value": 0.046875,
+            "count": 57
+          }
+        ],
+        "improvement_infeasible_to_feasible": [
+          {
+            "value": 0.0,
+            "count": 164
+          },
+          {
+            "value": 0.01171875,
+            "count": 19
+          },
+          {
+            "value": 0.0234375,
+            "count": 3
+          },
+          {
+            "value": 0.046875,
+            "count": 1
+          }
+        ],
+        "mean_hamming": 1.9973219068023567,
+        "split": {
+          "train_pairs": 1773,
+          "val_pairs": 94,
+          "train_inputs": 616,
+          "val_inputs": 34,
+          "inputs_in_both": 0,
+          "prompts_in_both": 0,
+          "targets_in_both": 53,
+          "val_targets_not_in_train": 5
+        },
+        "oracle_queries_for_the_pairs": 0,
+        "environment": {
+          "python": "3.13.14",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "numpy": "2.5.5",
+          "git": {
+            "commit": "6c0c2983d0ca6a5b70bb0fa023ff476032a790dc",
+            "dirty": true
+          }
+        }
+      },
+      "evaluation_panel": {
+        "status": "built",
+        "path": "data/sft/f2_seed21911-n1000-g10-ga21911-init21911-v1/eval_prompts.jsonl",
+        "sha256": "68fd8764100cffbabdb1c194d4cfd00105d2035c3a00f51c8dd2840e1a72775c",
+        "prompts": 256,
+        "ledger": "data/sft/f2_seed21911-n1000-g10-ga21911-init21911-v1/eval_prompts_ledger.jsonl",
+        "ledger_sha256": "090ed445ec91f4d0c19b26ecb02f18d61d07e0ed7c17b27025123d1832487148",
+        "sampling": "llome_es.data.sample_initial_sequence(oracle, seed), one feasible sequence per seed from the registered seed base upward; a draw that is a sequence of the GA archive (which holds every SFT input and target) or an earlier prompt is skipped (scripts/build_sft_dataset.py)",
+        "first_seed": 4000000,
+        "last_seed": 4000255,
+        "seeds_skipped": [],
+        "experiment_id": "eval-prompts-f2_seed21911-seeds4000000-n256",
+        "config_fingerprint": "4364aa82610d7f41",
+        "oracle": {
+          "oracle_calls_total": 256,
+          "oracle_calls_unique": 256,
+          "cache_hits": 0
+        },
+        "in_ga_archive": 0,
+        "in_training_pairs": 0,
+        "fitness": {
+          "mean": 0.0099945068359375,
+          "median": 0.0078125,
+          "max": 0.0703125,
+          "zero": 74,
+          "by_value": [
+            {
+              "value": 0.0,
+              "count": 74
+            },
+            {
+              "value": 0.00390625,
+              "count": 33
+            },
+            {
+              "value": 0.0078125,
+              "count": 58
+            },
+            {
+              "value": 0.01171875,
+              "count": 11
+            },
+            {
+              "value": 0.015625,
+              "count": 48
+            },
+            {
+              "value": 0.0234375,
+              "count": 9
+            },
+            {
+              "value": 0.03125,
+              "count": 14
+            },
+            {
+              "value": 0.03515625,
+              "count": 1
+            },
+            {
+              "value": 0.046875,
+              "count": 6
+            },
+            {
+              "value": 0.0625,
+              "count": 1
+            },
+            {
+              "value": 0.0703125,
+              "count": 1
+            }
+          ]
+        }
+      },
+      "archive_panel": {
+        "status": "built",
+        "path": "data/eval_panels/f2_seed21911-archive-round1-seeds-v1/prompts.jsonl",
+        "sha256": "e1719ffa93e38374033bd5909d0d6fd34bc0c97c5f6efc7452a0bf68fd769d37",
+        "prompts": 64,
+        "manifest": "data/eval_panels/f2_seed21911-archive-round1-seeds-v1/manifest.json",
+        "manifest_sha256": "c93d2e2314289199890afbe62ae61e8f51edef868184c08691a6de36e5316480",
+        "ordered_sequences_sha256": "5dcd5190e96d5200139fdd9eb0b309f4dadcc085163c8423b6170d32930d68ed",
+        "source_ga_sequences_sha256": "38336f14a8137092dbd9cea291aab82e1fd9b6fa0a880d4bd331d07fa3426317",
+        "selector": {
+          "policy": "cumulative_diverse",
+          "version": 1,
+          "seeds": 64,
+          "round": 1,
+          "master_seed": 0,
+          "stream": "diverse_seed_selection",
+          "seed": 3682409895
+        },
+        "selector_configuration": "configs/marge/oos02_diverse_marge_v1.json",
+        "selector_configuration_sha256": "bc857fbba8a0519e793c6448b5c4b359c672c9b76938a2be50847d18e86df985",
+        "round_one_seeds_file_sha256": "aed3ade0d803c381a708537b2e6a45262aa3188fb5b47be2cc986c40503b92e5",
+        "new_oracle_evaluations": 0,
+        "fitness": {
+          "mean": 0.015380859375,
+          "min": 0.01171875,
+          "max": 0.046875,
+          "by_value": [
+            {
+              "value": 0.01171875,
+              "count": 50
+            },
+            {
+              "value": 0.0234375,
+              "count": 11
+            },
+            {
+              "value": 0.046875,
+              "count": 3
+            }
+          ]
+        },
+        "overlap": {
+          "sft_train_inputs": 11,
+          "sft_train_targets": 64,
+          "sft_val_inputs": 1,
+          "sft_val_targets": 44,
+          "in_any_sft_pair": 64,
+          "independent_panel": 0,
+          "sft_dataset": "data/sft/f2_seed21911-n1000-g10-ga21911-init21911-v1"
+        },
+        "role": "in-distribution diagnostic: the seeds of round 1; GA-archive sequences, not held out from the SFT training data"
+      },
+      "sft_checkpoint": {
+        "run": "oos02-f2_seed21911-r16-lr1e-4-seed0",
+        "path": "checkpoints/sft/oos02-f2_seed21911-r16-lr1e-4-seed0/adapter_final",
+        "configuration": "configs/sft/oos-r16-lr1e-4-seed0.json",
+        "checkpoint": "adapter_final: the adapter after the one epoch",
+        "training_round": 0,
+        "optimization_oracle_evaluations": 0,
+        "in_git": false,
+        "status": "trained",
+        "weights_sha256": "66cef015f2773faa50974e93d18f39fcf9dd1772eb455fbfe9948a235400e521",
+        "run_json_sha256": "aa94ac9e4733a7642e8411a71d468fbd57a041f44dfab86ac5f5210235a65b0f",
+        "record": "results/sft/oos02-f2_seed21911-r16-lr1e-4-seed0/train_run.json",
+        "record_sha256": "aa94ac9e4733a7642e8411a71d468fbd57a041f44dfab86ac5f5210235a65b0f",
+        "base_model": "EleutherAI/pythia-160m",
+        "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+        "lora": {
+          "rank": 16,
+          "alpha": 32,
+          "dropout": 0.05,
+          "target_modules": [
+            "query_key_value"
+          ]
+        },
+        "trainable_parameters": 589824,
+        "train_examples": 1773,
+        "val_examples": 94,
+        "steps": 111,
+        "initial_val_loss": 0.5517044942429725,
+        "final_val_loss": 0.1709343454939254,
+        "final_train_loss": 0.19372539222240448,
+        "gpu_seconds": 4.572,
+        "device": "cuda",
+        "packages": {
+          "torch": "2.8.0+cu129",
+          "transformers": "4.57.6",
+          "peft": "0.22.0",
+          "accelerate": "1.16.0",
+          "tokenizers": "0.22.2",
+          "numpy": "2.5.4"
+        },
+        "git": {
+          "commit": "036e835f79a79a89a1cce0ae85262eb92a80e53d",
+          "dirty": false,
+          "tracked_files_modified": false
+        }
+      },
+      "optimization_runs": {
+        "oos02-diverse-marge-v1": {
+          "configuration": "configs/marge/oos02_diverse_marge_v1.json",
+          "configuration_sha256": "bc857fbba8a0519e793c6448b5c4b359c672c9b76938a2be50847d18e86df985",
+          "mode": "marge",
+          "out_dir": "results/marge/oos02-diverse-marge-v1",
+          "adapters": "checkpoints/marge/oos02-diverse-marge-v1",
+          "status": "finished",
+          "run_json_sha256": "c0ccb3a08fdc9c578e2498923e95811a50a27547fd5bae9aa6612aa87c0361a9",
+          "ledger_sha256": "9ee4b65d19ecc101a81ac0bffe635fa762030ae45d634e1534869f3c75f6f58c",
+          "ledger_in_git": false,
+          "completed_rounds": 15,
+          "new_oracle_evaluations": 29504,
+          "best_fitness": 0.421875,
+          "generation_attempts": 126720,
+          "experiment_id": "marge-iterative-oos02-diverse-marge-v1",
+          "config_fingerprint": "a4f25c56c8150cf3",
+          "initial_adapter": "e5542d1e8a0f735108726cb7c0bb3007e66196974dffcbfc1eb7a4d506913084",
+          "final_adapter": "fc565ddb08a651d86fc2b43a0c40feeabae8979ff62eae6afcb803af2b053b55",
+          "adapters_saved": [
+            "round_01",
+            "round_02",
+            "round_03",
+            "round_04",
+            "round_05",
+            "round_06",
+            "round_07",
+            "round_08",
+            "round_09",
+            "round_10",
+            "round_11",
+            "round_12",
+            "round_13",
+            "round_14",
+            "round_15"
+          ]
+        },
+        "oos02-diverse-frozen-v1": {
+          "configuration": "configs/marge/oos02_diverse_frozen_v1.json",
+          "configuration_sha256": "6acd30182042ea04e73cff55ac7481389c8f415f7234882a8ee3d1daaf3c3e21",
+          "mode": "frozen",
+          "out_dir": "results/marge/oos02-diverse-frozen-v1",
+          "adapters": null,
+          "status": "finished",
+          "run_json_sha256": "e748cea15c887596f1d13aec20cb4f21b901fe4de8872ed4da5e54895765b386",
+          "ledger_sha256": "a0435044a25e4796b4fe981a75dfe97a6bf7b923ffbfd3cc5699a1c76ad2d39a",
+          "ledger_in_git": false,
+          "completed_rounds": 15,
+          "new_oracle_evaluations": 29311,
+          "best_fitness": 0.5625,
+          "generation_attempts": 126720,
+          "experiment_id": "marge-iterative-oos02-diverse-frozen-v1",
+          "config_fingerprint": "9b11fcf5c169e790",
+          "initial_adapter": "e5542d1e8a0f735108726cb7c0bb3007e66196974dffcbfc1eb7a4d506913084",
+          "final_adapter": "e5542d1e8a0f735108726cb7c0bb3007e66196974dffcbfc1eb7a4d506913084",
+          "adapters_saved": []
+        }
+      }
+    },
+    "OOS-03": {
+      "stage": "confirmation",
+      "seeds": {
+        "oracle": 88226,
+        "initialization": 88226,
+        "ga": 88226,
+        "sft_training": 0,
+        "optimization_master": 0,
+        "sft_dataset": {
+          "tie": 0,
+          "filter": 0,
+          "split": 0
+        },
+        "evaluation_prompt_base": 4000000,
+        "evaluation_decoding": [
+          0,
+          1,
+          2
+        ]
+      },
+      "instance": {
+        "name": "f2_seed88226",
+        "path": "configs/ehrlich/f2_seed88226.json",
+        "instance_id": "ef6a04a3f2ae2e9a",
+        "file_sha256": "aeade2fa0fd4df5871e87370194ac152072cfd6f31e6b137b8cd0e9abd729721"
+      },
+      "ga_initialization": {
+        "status": "generated",
+        "path": "data/ga_init/f2_seed88226-n1000-g10-ga88226-init88226",
+        "experiment_id": "ga-init-f2_seed88226-n1000-g10-ga88226-init88226",
+        "config_fingerprint": "ac5db553152840b2",
+        "configuration": {
+          "num_particles": 1000,
+          "num_generations": 10,
+          "mutation_prob": 0.005,
+          "recombine_prob": 0.0882,
+          "survival_quantile": 0.1,
+          "ga_seed": 88226,
+          "init_seed": 88226
+        },
+        "sequences_sha256": "4c162d86e3f59262e9fb9735e14e1756cb7be5dbb3ab7e0b3acdfeb8def2949d",
+        "summary_sha256": "9580d5ca1e95b06f9c823ae12ed47d2f694ab50d729625901510284da370ae6d",
+        "ledger_sha256": "8c81d3329e5d016e0b21a65ed0915fc3c00851169ca656b2dedf61fcc07277da",
+        "ledger_in_git": false,
+        "starting_sequence": [
+          20,
+          22,
+          20,
+          2,
+          8,
+          8,
+          28,
+          12,
+          9,
+          21,
+          19,
+          18,
+          15,
+          19,
+          18,
+          16,
+          16,
+          2,
+          8,
+          3,
+          14,
+          18,
+          16,
+          24,
+          2,
+          8,
+          3,
+          31,
+          15,
+          13,
+          14,
+          2
+        ],
+        "starting_fitness": 0.01171875,
+        "best_fitness": 0.046875,
+        "distinct_sequences": 1101,
+        "feasible_distinct_sequences": 642,
+        "sequences_above_the_start": 22,
+        "sequences_at_the_best_fitness": 1,
+        "fitness_of_distinct_sequences": [
+          {
+            "fitness": 0.0,
+            "count": 21
+          },
+          {
+            "fitness": 0.0078125,
+            "count": 63
+          },
+          {
+            "fitness": 0.01171875,
+            "count": 536
+          },
+          {
+            "fitness": 0.015625,
+            "count": 2
+          },
+          {
+            "fitness": 0.0234375,
+            "count": 19
+          },
+          {
+            "fitness": 0.046875,
+            "count": 1
+          }
+        ],
+        "historical_oracle": {
+          "oracle_calls_total": 10001,
+          "oracle_calls_unique": 1101,
+          "cache_hits": 8900
+        },
+        "environment": {
+          "python": "3.13.14",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "torch": "2.15.0+cpu",
+          "numpy": "2.5.5",
+          "git": {
+            "commit": "173d45ec8a2494630418f7f8a8d2fb04a3444d27",
+            "dirty": true
+          }
+        },
+        "created_utc": "2026-12-09T05:56:23+00:00"
+      },
+      "sft_dataset": {
+        "status": "built",
+        "path": "data/sft/f2_seed88226-n1000-g10-ga88226-init88226-v1",
+        "manifest_sha256": "5d97479dfd4e4d3d2221f137660a93a08b190104efb3ea3e0e66b86be4130654",
+        "files": {
+          "candidates.jsonl": "8849cd46d3d9f2072b7661c4509c65939ba1ada44677935a44d8f515c51deabc",
+          "train.jsonl": "5d306555674075929d1c9945f86eefe6a23e01b99baa0fbc415f2dc5e37603b0",
+          "val.jsonl": "fdd847d16fece9c9a4932de3cc02f7eab32cc972b41f2e5e10c30484ef300722"
+        },
+        "construction": {
+          "max_distance": 0.25,
+          "n_neighbors": 30,
+          "max_proportion_infeasible": 0.1,
+          "tie_seed": 0,
+          "filter_seed": 0,
+          "split_seed": 0,
+          "validation_fraction": 0.05,
+          "control_code": "<inc>"
+        },
+        "source_ga_sequences_sha256": "4c162d86e3f59262e9fb9735e14e1756cb7be5dbb3ab7e0b3acdfeb8def2949d",
+        "counts": {
+          "candidates": 13335,
+          "candidates_feasible_input": 1420,
+          "candidates_infeasible_input": 11915,
+          "infeasible_cap": 158,
+          "kept": 1578
+        },
+        "pairs": 1578,
+        "infeasible_to_feasible": 158,
+        "feasible_to_feasible": 1420,
+        "feasible_to_feasible_target_above_start": 514,
+        "unique_inputs": 490,
+        "unique_targets": 419,
+        "unique_targets_above_start": 22,
+        "input_fitness": [
+          {
+            "value": 0.0,
+            "count": 273
+          },
+          {
+            "value": 0.0078125,
+            "count": 665
+          },
+          {
+            "value": 0.01171875,
+            "count": 475
+          },
+          {
+            "value": 0.015625,
+            "count": 5
+          },
+          {
+            "value": 0.0234375,
+            "count": 2
+          },
+          {
+            "value": null,
+            "count": 158
+          }
+        ],
+        "target_fitness": [
+          {
+            "value": 0.0,
+            "count": 5
+          },
+          {
+            "value": 0.0078125,
+            "count": 32
+          },
+          {
+            "value": 0.01171875,
+            "count": 1020
+          },
+          {
+            "value": 0.015625,
+            "count": 51
+          },
+          {
+            "value": 0.0234375,
+            "count": 447
+          },
+          {
+            "value": 0.046875,
+            "count": 23
+          }
+        ],
+        "improvement_feasible_to_feasible": [
+          {
+            "value": 0.00390625,
+            "count": 686
+          },
+          {
+            "value": 0.0078125,
+            "count": 31
+          },
+          {
+            "value": 0.01171875,
+            "count": 656
+          },
+          {
+            "value": 0.015625,
+            "count": 16
+          },
+          {
+            "value": 0.0234375,
+            "count": 11
+          },
+          {
+            "value": 0.03515625,
+            "count": 20
+          }
+        ],
+        "improvement_infeasible_to_feasible": [
+          {
+            "value": 0.0,
+            "count": 5
+          },
+          {
+            "value": 0.0078125,
+            "count": 13
+          },
+          {
+            "value": 0.01171875,
+            "count": 133
+          },
+          {
+            "value": 0.0234375,
+            "count": 6
+          },
+          {
+            "value": 0.046875,
+            "count": 1
+          }
+        ],
+        "mean_hamming": 2.0247148288973382,
+        "split": {
+          "train_pairs": 1499,
+          "val_pairs": 79,
+          "train_inputs": 464,
+          "val_inputs": 26,
+          "inputs_in_both": 0,
+          "prompts_in_both": 0,
+          "targets_in_both": 57,
+          "val_targets_not_in_train": 7
+        },
+        "oracle_queries_for_the_pairs": 0,
+        "environment": {
+          "python": "3.13.14",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "numpy": "2.5.5",
+          "git": {
+            "commit": "173d45ec8a2494630418f7f8a8d2fb04a3444d27",
+            "dirty": true
+          }
+        }
+      },
+      "evaluation_panel": {
+        "status": "built",
+        "path": "data/sft/f2_seed88226-n1000-g10-ga88226-init88226-v1/eval_prompts.jsonl",
+        "sha256": "1d1ef4391f9df9a12162667097f4450b32d0323c95b81970b11031b2aa714960",
+        "prompts": 256,
+        "ledger": "data/sft/f2_seed88226-n1000-g10-ga88226-init88226-v1/eval_prompts_ledger.jsonl",
+        "ledger_sha256": "cb87664ede051a811a84133dd0339a83d59a4f8df418e0f05ea7fee335541be9",
+        "sampling": "llome_es.data.sample_initial_sequence(oracle, seed), one feasible sequence per seed from the registered seed base upward; a draw that is a sequence of the GA archive (which holds every SFT input and target) or an earlier prompt is skipped (scripts/build_sft_dataset.py)",
+        "first_seed": 4000000,
+        "last_seed": 4000255,
+        "seeds_skipped": [],
+        "experiment_id": "eval-prompts-f2_seed88226-seeds4000000-n256",
+        "config_fingerprint": "12e0a6b3a14eac06",
+        "oracle": {
+          "oracle_calls_total": 256,
+          "oracle_calls_unique": 256,
+          "cache_hits": 0
+        },
+        "in_ga_archive": 0,
+        "in_training_pairs": 0,
+        "fitness": {
+          "mean": 0.009307861328125,
+          "median": 0.0078125,
+          "max": 0.046875,
+          "zero": 20,
+          "by_value": [
+            {
+              "value": 0.0,
+              "count": 20
+            },
+            {
+              "value": 0.00390625,
+              "count": 63
+            },
+            {
+              "value": 0.0078125,
+              "count": 100
+            },
+            {
+              "value": 0.01171875,
+              "count": 3
+            },
+            {
+              "value": 0.015625,
+              "count": 53
+            },
+            {
+              "value": 0.0234375,
+              "count": 7
+            },
+            {
+              "value": 0.03125,
+              "count": 9
+            },
+            {
+              "value": 0.046875,
+              "count": 1
+            }
+          ]
+        }
+      },
+      "archive_panel": {
+        "status": "built",
+        "path": "data/eval_panels/f2_seed88226-archive-round1-seeds-v1/prompts.jsonl",
+        "sha256": "8fbcd4137608546abc1115a0ed3d6556715c48ddf70e0cf32b68725496134db5",
+        "prompts": 64,
+        "manifest": "data/eval_panels/f2_seed88226-archive-round1-seeds-v1/manifest.json",
+        "manifest_sha256": "a561ea7b32e0696fc77cada299b6a6c61febc71161cacd1deb1c756e3da179b0",
+        "ordered_sequences_sha256": "42b40e61f42c6b8ca3e7756c21e9251b664e0bc73254cdc965fc161d260a5dcd",
+        "source_ga_sequences_sha256": "4c162d86e3f59262e9fb9735e14e1756cb7be5dbb3ab7e0b3acdfeb8def2949d",
+        "selector": {
+          "policy": "cumulative_diverse",
+          "version": 1,
+          "seeds": 64,
+          "round": 1,
+          "master_seed": 0,
+          "stream": "diverse_seed_selection",
+          "seed": 3682409895
+        },
+        "selector_configuration": "configs/marge/oos03_diverse_marge_v1.json",
+        "selector_configuration_sha256": "b316841131e4cd58255841840d44d1fbfd918071903113851b8c6e5c8ff8260d",
+        "round_one_seeds_file_sha256": "28e566682a3d05a332831bbd29796ba71ae01e6327f77dd37d03ec1e7ba8becf",
+        "new_oracle_evaluations": 0,
+        "fitness": {
+          "mean": 0.015869140625,
+          "min": 0.01171875,
+          "max": 0.046875,
+          "by_value": [
+            {
+              "value": 0.01171875,
+              "count": 42
+            },
+            {
+              "value": 0.015625,
+              "count": 2
+            },
+            {
+              "value": 0.0234375,
+              "count": 19
+            },
+            {
+              "value": 0.046875,
+              "count": 1
+            }
+          ]
+        },
+        "overlap": {
+          "sft_train_inputs": 12,
+          "sft_train_targets": 31,
+          "sft_val_inputs": 1,
+          "sft_val_targets": 13,
+          "in_any_sft_pair": 38,
+          "independent_panel": 0,
+          "sft_dataset": "data/sft/f2_seed88226-n1000-g10-ga88226-init88226-v1"
+        },
+        "role": "in-distribution diagnostic: the seeds of round 1; GA-archive sequences, not held out from the SFT training data"
+      },
+      "sft_checkpoint": {
+        "run": "oos03-f2_seed88226-r16-lr1e-4-seed0",
+        "path": "checkpoints/sft/oos03-f2_seed88226-r16-lr1e-4-seed0/adapter_final",
+        "configuration": "configs/sft/oos-r16-lr1e-4-seed0.json",
+        "checkpoint": "adapter_final: the adapter after the one epoch",
+        "training_round": 0,
+        "optimization_oracle_evaluations": 0,
+        "in_git": false,
+        "status": "trained",
+        "weights_sha256": "e898b32aa3bab8180da4e18b38f45db94862fd503d695424c2f9ba87801da12d",
+        "run_json_sha256": "9cb517bbc0ec289ca1daa3debe974907ecae6630596f0708296f02e56d1a2482",
+        "record": "results/sft/oos03-f2_seed88226-r16-lr1e-4-seed0/train_run.json",
+        "record_sha256": "9cb517bbc0ec289ca1daa3debe974907ecae6630596f0708296f02e56d1a2482",
+        "base_model": "EleutherAI/pythia-160m",
+        "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+        "lora": {
+          "rank": 16,
+          "alpha": 32,
+          "dropout": 0.05,
+          "target_modules": [
+            "query_key_value"
+          ]
+        },
+        "trainable_parameters": 589824,
+        "train_examples": 1499,
+        "val_examples": 79,
+        "steps": 94,
+        "initial_val_loss": 0.6029871958720533,
+        "final_val_loss": 0.16638034450102457,
+        "final_train_loss": 0.21074487268924713,
+        "gpu_seconds": 5.0,
+        "device": "cuda",
+        "packages": {
+          "torch": "2.8.0+cu129",
+          "transformers": "4.57.6",
+          "peft": "0.22.0",
+          "accelerate": "1.16.0",
+          "tokenizers": "0.22.2",
+          "numpy": "2.5.4"
+        },
+        "git": {
+          "commit": "dc5e73072318eb56c52752711b4bf3e79f3c5dc0",
+          "dirty": false,
+          "tracked_files_modified": false
+        }
+      },
+      "optimization_runs": {
+        "oos03-diverse-marge-v1": {
+          "configuration": "configs/marge/oos03_diverse_marge_v1.json",
+          "configuration_sha256": "b316841131e4cd58255841840d44d1fbfd918071903113851b8c6e5c8ff8260d",
+          "mode": "marge",
+          "out_dir": "results/marge/oos03-diverse-marge-v1",
+          "adapters": "checkpoints/marge/oos03-diverse-marge-v1",
+          "status": "finished",
+          "run_json_sha256": "68ca4d66126b289963d28992fa2f324de9d14da32ac879ce08779ee6e80c259d",
+          "ledger_sha256": "a79dda9e2ca300fa4a8f6e89710204faacc66085395dab4fd941a72bf1fe7f2b",
+          "ledger_in_git": false,
+          "completed_rounds": 15,
+          "new_oracle_evaluations": 29387,
+          "best_fitness": 0.5625,
+          "generation_attempts": 126720,
+          "experiment_id": "marge-iterative-oos03-diverse-marge-v1",
+          "config_fingerprint": "19e9cec48cdf414b",
+          "initial_adapter": "25ca4787c83b0a654a486459e6499bc5e58eec8ed8672f1b1091d65ea3398a28",
+          "final_adapter": "3930a334237337df6819d39a10d1f9f614c77b92d0795a1492ef70ad0f57e3fc",
+          "adapters_saved": [
+            "round_01",
+            "round_02",
+            "round_03",
+            "round_04",
+            "round_05",
+            "round_06",
+            "round_07",
+            "round_08",
+            "round_09",
+            "round_10",
+            "round_11",
+            "round_12",
+            "round_13",
+            "round_14",
+            "round_15"
+          ]
+        },
+        "oos03-diverse-frozen-v1": {
+          "configuration": "configs/marge/oos03_diverse_frozen_v1.json",
+          "configuration_sha256": "2e327ce15f0a16d3e6978f2437ec147ae252b354ae493d6a61be3f30ee0ac66f",
+          "mode": "frozen",
+          "out_dir": "results/marge/oos03-diverse-frozen-v1",
+          "adapters": null,
+          "status": "finished",
+          "run_json_sha256": "993360b4113880da11daa5a16c60b5875930455ca00ca64179efa7d353932c50",
+          "ledger_sha256": "553fd798a3868d4d7e8b1a8f9c6fb9b00ff77fb86e16b8edb7614eed08d4c713",
+          "ledger_in_git": false,
+          "completed_rounds": 15,
+          "new_oracle_evaluations": 29139,
+          "best_fitness": 0.5625,
+          "generation_attempts": 126720,
+          "experiment_id": "marge-iterative-oos03-diverse-frozen-v1",
+          "config_fingerprint": "1fb1890c87ff64c6",
+          "initial_adapter": "25ca4787c83b0a654a486459e6499bc5e58eec8ed8672f1b1091d65ea3398a28",
+          "final_adapter": "25ca4787c83b0a654a486459e6499bc5e58eec8ed8672f1b1091d65ea3398a28",
+          "adapters_saved": []
+        }
+      }
+    },
+    "OOS-04": {
+      "stage": "confirmation",
+      "seeds": {
+        "oracle": 4128,
+        "initialization": 4128,
+        "ga": 4128,
+        "sft_training": 0,
+        "optimization_master": 0,
+        "sft_dataset": {
+          "tie": 0,
+          "filter": 0,
+          "split": 0
+        },
+        "evaluation_prompt_base": 4000000,
+        "evaluation_decoding": [
+          0,
+          1,
+          2
+        ]
+      },
+      "instance": {
+        "name": "f2_seed4128",
+        "path": "configs/ehrlich/f2_seed4128.json",
+        "instance_id": "678ad45cd225deae",
+        "file_sha256": "017f71790085cffc0106380688f9b0dfda5d4a053739bdacb69e43f08f1f05cd"
+      },
+      "ga_initialization": {
+        "status": "generated",
+        "path": "data/ga_init/f2_seed4128-n1000-g10-ga4128-init4128",
+        "experiment_id": "ga-init-f2_seed4128-n1000-g10-ga4128-init4128",
+        "config_fingerprint": "9a67878d0540706d",
+        "configuration": {
+          "num_particles": 1000,
+          "num_generations": 10,
+          "mutation_prob": 0.005,
+          "recombine_prob": 0.0882,
+          "survival_quantile": 0.1,
+          "ga_seed": 4128,
+          "init_seed": 4128
+        },
+        "sequences_sha256": "34a7cffcb549a11e9978c6aa61bf502ed5710c178cbf396cb0076115649d2893",
+        "summary_sha256": "6b237f034af415daef761137677cd8cb543b86bc51fb2fd68e0aad06742f0423",
+        "ledger_sha256": "b324a8fdbcb5cbbb690f4ada0b32617c862591aeda89fd661bfba30be4c97bdb",
+        "ledger_in_git": false,
+        "starting_sequence": [
+          23,
+          25,
+          8,
+          30,
+          26,
+          0,
+          16,
+          3,
+          4,
+          0,
+          15,
+          22,
+          25,
+          8,
+          30,
+          28,
+          19,
+          14,
+          16,
+          3,
+          5,
+          24,
+          6,
+          13,
+          26,
+          31,
+          23,
+          25,
+          8,
+          8,
+          8,
+          7
+        ],
+        "starting_fitness": 0.03125,
+        "best_fitness": 0.09375,
+        "distinct_sequences": 1121,
+        "feasible_distinct_sequences": 691,
+        "sequences_above_the_start": 31,
+        "sequences_at_the_best_fitness": 1,
+        "fitness_of_distinct_sequences": [
+          {
+            "fitness": 0.0078125,
+            "count": 1
+          },
+          {
+            "fitness": 0.015625,
+            "count": 81
+          },
+          {
+            "fitness": 0.0234375,
+            "count": 1
+          },
+          {
+            "fitness": 0.03125,
+            "count": 577
+          },
+          {
+            "fitness": 0.046875,
+            "count": 12
+          },
+          {
+            "fitness": 0.0625,
+            "count": 18
+          },
+          {
+            "fitness": 0.09375,
+            "count": 1
+          }
+        ],
+        "historical_oracle": {
+          "oracle_calls_total": 10001,
+          "oracle_calls_unique": 1121,
+          "cache_hits": 8880
+        },
+        "environment": {
+          "python": "3.13.14",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "torch": "2.15.0+cpu",
+          "numpy": "2.5.5",
+          "git": {
+            "commit": "173d45ec8a2494630418f7f8a8d2fb04a3444d27",
+            "dirty": true
+          }
+        },
+        "created_utc": "2026-12-09T05:56:25+00:00"
+      },
+      "sft_dataset": {
+        "status": "built",
+        "path": "data/sft/f2_seed4128-n1000-g10-ga4128-init4128-v1",
+        "manifest_sha256": "0326d7c1d3da5631875b2e14a99281609915b3375499693872c50d908ca412a5",
+        "files": {
+          "candidates.jsonl": "e40014656b6ddfd688ecd7b67fad4f0a2b79dedc7bdc60e7e21ce0aecfbbf086",
+          "train.jsonl": "d80deaf1e4f8afd76c850155b3c7f77fa2e70e536c2a211d6409392c50943757",
+          "val.jsonl": "a8dfd34441d475ee9d5dc9209cc664a2d32cf995d1466728d6d578fef017fb04"
+        },
+        "construction": {
+          "max_distance": 0.25,
+          "n_neighbors": 30,
+          "max_proportion_infeasible": 0.1,
+          "tie_seed": 0,
+          "filter_seed": 0,
+          "split_seed": 0,
+          "validation_fraction": 0.05,
+          "control_code": "<inc>"
+        },
+        "source_ga_sequences_sha256": "34a7cffcb549a11e9978c6aa61bf502ed5710c178cbf396cb0076115649d2893",
+        "counts": {
+          "candidates": 13579,
+          "candidates_feasible_input": 1685,
+          "candidates_infeasible_input": 11894,
+          "infeasible_cap": 187,
+          "kept": 1872
+        },
+        "pairs": 1872,
+        "infeasible_to_feasible": 187,
+        "feasible_to_feasible": 1685,
+        "feasible_to_feasible_target_above_start": 675,
+        "unique_inputs": 550,
+        "unique_targets": 451,
+        "unique_targets_above_start": 31,
+        "input_fitness": [
+          {
+            "value": 0.0078125,
+            "count": 17
+          },
+          {
+            "value": 0.015625,
+            "count": 1004
+          },
+          {
+            "value": 0.0234375,
+            "count": 12
+          },
+          {
+            "value": 0.03125,
+            "count": 646
+          },
+          {
+            "value": 0.046875,
+            "count": 5
+          },
+          {
+            "value": 0.0625,
+            "count": 1
+          },
+          {
+            "value": null,
+            "count": 187
+          }
+        ],
+        "target_fitness": [
+          {
+            "value": 0.015625,
+            "count": 39
+          },
+          {
+            "value": 0.0234375,
+            "count": 18
+          },
+          {
+            "value": 0.03125,
+            "count": 1139
+          },
+          {
+            "value": 0.046875,
+            "count": 239
+          },
+          {
+            "value": 0.0625,
+            "count": 418
+          },
+          {
+            "value": 0.09375,
+            "count": 19
+          }
+        ],
+        "improvement_feasible_to_feasible": [
+          {
+            "value": 0.0078125,
+            "count": 44
+          },
+          {
+            "value": 0.015625,
+            "count": 1203
+          },
+          {
+            "value": 0.0234375,
+            "count": 1
+          },
+          {
+            "value": 0.03125,
+            "count": 402
+          },
+          {
+            "value": 0.046875,
+            "count": 17
+          },
+          {
+            "value": 0.0625,
+            "count": 18
+          }
+        ],
+        "improvement_infeasible_to_feasible": [
+          {
+            "value": 0.015625,
+            "count": 24
+          },
+          {
+            "value": 0.03125,
+            "count": 162
+          },
+          {
+            "value": 0.0625,
+            "count": 1
+          }
+        ],
+        "mean_hamming": 2.1634615384615383,
+        "split": {
+          "train_pairs": 1770,
+          "val_pairs": 102,
+          "train_inputs": 515,
+          "val_inputs": 35,
+          "inputs_in_both": 0,
+          "prompts_in_both": 0,
+          "targets_in_both": 70,
+          "val_targets_not_in_train": 7
+        },
+        "oracle_queries_for_the_pairs": 0,
+        "environment": {
+          "python": "3.13.14",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "numpy": "2.5.5",
+          "git": {
+            "commit": "173d45ec8a2494630418f7f8a8d2fb04a3444d27",
+            "dirty": true
+          }
+        }
+      },
+      "evaluation_panel": {
+        "status": "built",
+        "path": "data/sft/f2_seed4128-n1000-g10-ga4128-init4128-v1/eval_prompts.jsonl",
+        "sha256": "2ffb6d5d7e61123bba2091ed769f4ca40b567296cb5ec7c501f76efc2c842e5f",
+        "prompts": 256,
+        "ledger": "data/sft/f2_seed4128-n1000-g10-ga4128-init4128-v1/eval_prompts_ledger.jsonl",
+        "ledger_sha256": "fd361ee86ff127e8ccb9128c90280518fad7224f1259bae63ac2c4fd9a4f79a8",
+        "sampling": "llome_es.data.sample_initial_sequence(oracle, seed), one feasible sequence per seed from the registered seed base upward; a draw that is a sequence of the GA archive (which holds every SFT input and target) or an earlier prompt is skipped (scripts/build_sft_dataset.py)",
+        "first_seed": 4000000,
+        "last_seed": 4000255,
+        "seeds_skipped": [],
+        "experiment_id": "eval-prompts-f2_seed4128-seeds4000000-n256",
+        "config_fingerprint": "88d776b848f73015",
+        "oracle": {
+          "oracle_calls_total": 256,
+          "oracle_calls_unique": 256,
+          "cache_hits": 0
+        },
+        "in_ga_archive": 0,
+        "in_training_pairs": 0,
+        "fitness": {
+          "mean": 0.0128631591796875,
+          "median": 0.0078125,
+          "max": 0.0625,
+          "zero": 42,
+          "by_value": [
+            {
+              "value": 0.0,
+              "count": 42
+            },
+            {
+              "value": 0.00390625,
+              "count": 15
+            },
+            {
+              "value": 0.0078125,
+              "count": 77
+            },
+            {
+              "value": 0.01171875,
+              "count": 11
+            },
+            {
+              "value": 0.015625,
+              "count": 66
+            },
+            {
+              "value": 0.0234375,
+              "count": 16
+            },
+            {
+              "value": 0.03125,
+              "count": 19
+            },
+            {
+              "value": 0.03515625,
+              "count": 1
+            },
+            {
+              "value": 0.046875,
+              "count": 6
+            },
+            {
+              "value": 0.0625,
+              "count": 3
+            }
+          ]
+        }
+      },
+      "archive_panel": {
+        "status": "built",
+        "path": "data/eval_panels/f2_seed4128-archive-round1-seeds-v1/prompts.jsonl",
+        "sha256": "eff74a516322bf141446812436a81e5af3feefbc9a737aafe2578d7e4d353186",
+        "prompts": 64,
+        "manifest": "data/eval_panels/f2_seed4128-archive-round1-seeds-v1/manifest.json",
+        "manifest_sha256": "29572469f4f7cbaa0bd1d02047fbc5d1882dd849820002815b0f5e11430801f6",
+        "ordered_sequences_sha256": "b604b5d81d112f861aff266e7e669f55beb55de79192d2f6e8de06d5d69b7130",
+        "source_ga_sequences_sha256": "34a7cffcb549a11e9978c6aa61bf502ed5710c178cbf396cb0076115649d2893",
+        "selector": {
+          "policy": "cumulative_diverse",
+          "version": 1,
+          "seeds": 64,
+          "round": 1,
+          "master_seed": 0,
+          "stream": "diverse_seed_selection",
+          "seed": 3682409895
+        },
+        "selector_configuration": "configs/marge/oos04_diverse_marge_v1.json",
+        "selector_configuration_sha256": "3449be1392bfcadee75ba2ee51656ebd28c59a21c2d2438f25e6356bccad977e",
+        "round_one_seeds_file_sha256": "1e63ffb5efc70dc4e390da04dfce0db383bf80ddb410c8824f68dc54afd5c109",
+        "new_oracle_evaluations": 0,
+        "fitness": {
+          "mean": 0.0439453125,
+          "min": 0.03125,
+          "max": 0.09375,
+          "by_value": [
+            {
+              "value": 0.03125,
+              "count": 33
+            },
+            {
+              "value": 0.046875,
+              "count": 12
+            },
+            {
+              "value": 0.0625,
+              "count": 18
+            },
+            {
+              "value": 0.09375,
+              "count": 1
+            }
+          ]
+        },
+        "overlap": {
+          "sft_train_inputs": 10,
+          "sft_train_targets": 44,
+          "sft_val_inputs": 0,
+          "sft_val_targets": 23,
+          "in_any_sft_pair": 45,
+          "independent_panel": 0,
+          "sft_dataset": "data/sft/f2_seed4128-n1000-g10-ga4128-init4128-v1"
+        },
+        "role": "in-distribution diagnostic: the seeds of round 1; GA-archive sequences, not held out from the SFT training data"
+      },
+      "sft_checkpoint": {
+        "run": "oos04-f2_seed4128-r16-lr1e-4-seed0",
+        "path": "checkpoints/sft/oos04-f2_seed4128-r16-lr1e-4-seed0/adapter_final",
+        "configuration": "configs/sft/oos-r16-lr1e-4-seed0.json",
+        "checkpoint": "adapter_final: the adapter after the one epoch",
+        "training_round": 0,
+        "optimization_oracle_evaluations": 0,
+        "in_git": false,
+        "status": "trained",
+        "weights_sha256": "42f18c9f50cbe6daec4f2276c150084014a5c7a519ac2d195128cb4bc1546196",
+        "run_json_sha256": "06e4d670013998dd0d6063b5ed23ff1c48db70a389ccbcaaea2d0ab67dc93602",
+        "record": "results/sft/oos04-f2_seed4128-r16-lr1e-4-seed0/train_run.json",
+        "record_sha256": "06e4d670013998dd0d6063b5ed23ff1c48db70a389ccbcaaea2d0ab67dc93602",
+        "base_model": "EleutherAI/pythia-160m",
+        "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+        "lora": {
+          "rank": 16,
+          "alpha": 32,
+          "dropout": 0.05,
+          "target_modules": [
+            "query_key_value"
+          ]
+        },
+        "trainable_parameters": 589824,
+        "train_examples": 1770,
+        "val_examples": 102,
+        "steps": 111,
+        "initial_val_loss": 0.5426891118872399,
+        "final_val_loss": 0.18433303546671773,
+        "final_train_loss": 0.22515705227851868,
+        "gpu_seconds": 5.828,
+        "device": "cuda",
+        "packages": {
+          "torch": "2.8.0+cu129",
+          "transformers": "4.57.6",
+          "peft": "0.22.0",
+          "accelerate": "1.16.0",
+          "tokenizers": "0.22.2",
+          "numpy": "2.5.4"
+        },
+        "git": {
+          "commit": "dc5e73072318eb56c52752711b4bf3e79f3c5dc0",
+          "dirty": false,
+          "tracked_files_modified": false
+        }
+      },
+      "optimization_runs": {
+        "oos04-diverse-marge-v1": {
+          "configuration": "configs/marge/oos04_diverse_marge_v1.json",
+          "configuration_sha256": "3449be1392bfcadee75ba2ee51656ebd28c59a21c2d2438f25e6356bccad977e",
+          "mode": "marge",
+          "out_dir": "results/marge/oos04-diverse-marge-v1",
+          "adapters": "checkpoints/marge/oos04-diverse-marge-v1",
+          "status": "finished",
+          "run_json_sha256": "731dcc9f00dbbbc7d0d86cc95f8790d553a337a03643c35b5aedd9cf1d4f7e77",
+          "ledger_sha256": "7b5ece69d1777452b9159e587eb5cc77844dd313792289e487d59fa526b88232",
+          "ledger_in_git": false,
+          "completed_rounds": 15,
+          "new_oracle_evaluations": 29527,
+          "best_fitness": 0.375,
+          "generation_attempts": 126720,
+          "experiment_id": "marge-iterative-oos04-diverse-marge-v1",
+          "config_fingerprint": "9e51335365a40f3e",
+          "initial_adapter": "0ca746650a5628356aeebf98636f71214ae0184595ec7feb039697c370b3050e",
+          "final_adapter": "e9d212290199aaa7cc5d029c7c234ad375f68c8d6a072a430cdb6d9f8afd96f0",
+          "adapters_saved": [
+            "round_01",
+            "round_02",
+            "round_03",
+            "round_04",
+            "round_05",
+            "round_06",
+            "round_07",
+            "round_08",
+            "round_09",
+            "round_10",
+            "round_11",
+            "round_12",
+            "round_13",
+            "round_14",
+            "round_15"
+          ]
+        },
+        "oos04-diverse-frozen-v1": {
+          "configuration": "configs/marge/oos04_diverse_frozen_v1.json",
+          "configuration_sha256": "438421532483a5a4bd93ac6a7f0768c8929e546de8edde5a5eaa6af86c2223b8",
+          "mode": "frozen",
+          "out_dir": "results/marge/oos04-diverse-frozen-v1",
+          "adapters": null,
+          "status": "finished",
+          "run_json_sha256": "682c415005c1c9e9abe549f47bc5f64d5c9fd4f23aaf2a3a561fbb0da717680f",
+          "ledger_sha256": "07c47c5cec1e31aad524e011ebd39b97f2c1b685518b69762c37435aa2f196f9",
+          "ledger_in_git": false,
+          "completed_rounds": 15,
+          "new_oracle_evaluations": 29271,
+          "best_fitness": 0.5625,
+          "generation_attempts": 126720,
+          "experiment_id": "marge-iterative-oos04-diverse-frozen-v1",
+          "config_fingerprint": "81ee777d65ede588",
+          "initial_adapter": "0ca746650a5628356aeebf98636f71214ae0184595ec7feb039697c370b3050e",
+          "final_adapter": "0ca746650a5628356aeebf98636f71214ae0184595ec7feb039697c370b3050e",
+          "adapters_saved": []
+        }
+      }
+    },
+    "OOS-05": {
+      "stage": "confirmation",
+      "seeds": {
+        "oracle": 70217,
+        "initialization": 70217,
+        "ga": 70217,
+        "sft_training": 0,
+        "optimization_master": 0,
+        "sft_dataset": {
+          "tie": 0,
+          "filter": 0,
+          "split": 0
+        },
+        "evaluation_prompt_base": 4000000,
+        "evaluation_decoding": [
+          0,
+          1,
+          2
+        ]
+      },
+      "instance": {
+        "name": "f2_seed70217",
+        "path": "configs/ehrlich/f2_seed70217.json",
+        "instance_id": "1e4b330cfbaa5291",
+        "file_sha256": "41e63c4f0a86c21016ea89081d9b1abbad0d57a89c72087726b28eadc19e9ce6"
+      },
+      "ga_initialization": {
+        "status": "generated",
+        "path": "data/ga_init/f2_seed70217-n1000-g10-ga70217-init70217",
+        "experiment_id": "ga-init-f2_seed70217-n1000-g10-ga70217-init70217",
+        "config_fingerprint": "905f087d597d40e1",
+        "configuration": {
+          "num_particles": 1000,
+          "num_generations": 10,
+          "mutation_prob": 0.005,
+          "recombine_prob": 0.0882,
+          "survival_quantile": 0.1,
+          "ga_seed": 70217,
+          "init_seed": 70217
+        },
+        "sequences_sha256": "c9a20459542276caca98618fb1bf5f1ba91e4294d2355c5b72aa34bc149a84b4",
+        "summary_sha256": "b84837352170cc4fc65151b584e1e427b78547dbdf12f875dcf6d4252c5c4bfd",
+        "ledger_sha256": "a2d33a01d9ce05ce40ff2f2f642dfca0527d9a8aa7f8282c0b9ce9450556a576",
+        "ledger_in_git": false,
+        "starting_sequence": [
+          10,
+          7,
+          14,
+          30,
+          12,
+          18,
+          6,
+          22,
+          29,
+          4,
+          20,
+          10,
+          7,
+          30,
+          11,
+          25,
+          15,
+          20,
+          16,
+          19,
+          28,
+          8,
+          25,
+          15,
+          17,
+          31,
+          24,
+          10,
+          7,
+          14,
+          30,
+          9
+        ],
+        "starting_fitness": 0.015625,
+        "best_fitness": 0.0625,
+        "distinct_sequences": 1083,
+        "feasible_distinct_sequences": 663,
+        "sequences_above_the_start": 18,
+        "sequences_at_the_best_fitness": 6,
+        "fitness_of_distinct_sequences": [
+          {
+            "fitness": 0.0,
+            "count": 14
+          },
+          {
+            "fitness": 0.0078125,
+            "count": 93
+          },
+          {
+            "fitness": 0.015625,
+            "count": 538
+          },
+          {
+            "fitness": 0.0234375,
+            "count": 7
+          },
+          {
+            "fitness": 0.03125,
+            "count": 5
+          },
+          {
+            "fitness": 0.0625,
+            "count": 6
+          }
+        ],
+        "historical_oracle": {
+          "oracle_calls_total": 10001,
+          "oracle_calls_unique": 1083,
+          "cache_hits": 8918
+        },
+        "environment": {
+          "python": "3.13.14",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "torch": "2.15.0+cpu",
+          "numpy": "2.5.5",
+          "git": {
+            "commit": "173d45ec8a2494630418f7f8a8d2fb04a3444d27",
+            "dirty": true
+          }
+        },
+        "created_utc": "2026-12-09T05:56:27+00:00"
+      },
+      "sft_dataset": {
+        "status": "built",
+        "path": "data/sft/f2_seed70217-n1000-g10-ga70217-init70217-v1",
+        "manifest_sha256": "3a492c2ca01bb02313929fe54f22d9a9599343123c3d32a247f799f1112f2a85",
+        "files": {
+          "candidates.jsonl": "4a91db189b016059b930d6dad7cf643e92d37c81b74c011aa3e13454ce58e272",
+          "train.jsonl": "ebf97a720f3b639e6a44cb9ff289b99febca86585c0e21396fe8c75cf7d86e52",
+          "val.jsonl": "a275d32819141cd4c92eb6916a30e1d276ac6386697e62db350977006ed4a79a"
+        },
+        "construction": {
+          "max_distance": 0.25,
+          "n_neighbors": 30,
+          "max_proportion_infeasible": 0.1,
+          "tie_seed": 0,
+          "filter_seed": 0,
+          "split_seed": 0,
+          "validation_fraction": 0.05,
+          "control_code": "<inc>"
+        },
+        "source_ga_sequences_sha256": "c9a20459542276caca98618fb1bf5f1ba91e4294d2355c5b72aa34bc149a84b4",
+        "counts": {
+          "candidates": 13262,
+          "candidates_feasible_input": 1618,
+          "candidates_infeasible_input": 11644,
+          "infeasible_cap": 180,
+          "kept": 1798
+        },
+        "pairs": 1798,
+        "infeasible_to_feasible": 180,
+        "feasible_to_feasible": 1618,
+        "feasible_to_feasible_target_above_start": 380,
+        "unique_inputs": 444,
+        "unique_targets": 443,
+        "unique_targets_above_start": 18,
+        "input_fitness": [
+          {
+            "value": 0.0,
+            "count": 207
+          },
+          {
+            "value": 0.0078125,
+            "count": 1046
+          },
+          {
+            "value": 0.015625,
+            "count": 364
+          },
+          {
+            "value": 0.0234375,
+            "count": 1
+          },
+          {
+            "value": null,
+            "count": 180
+          }
+        ],
+        "target_fitness": [
+          {
+            "value": 0.0,
+            "count": 7
+          },
+          {
+            "value": 0.0078125,
+            "count": 37
+          },
+          {
+            "value": 0.015625,
+            "count": 1366
+          },
+          {
+            "value": 0.0234375,
+            "count": 150
+          },
+          {
+            "value": 0.03125,
+            "count": 124
+          },
+          {
+            "value": 0.0625,
+            "count": 114
+          }
+        ],
+        "improvement_feasible_to_feasible": [
+          {
+            "value": 0.0078125,
+            "count": 1196
+          },
+          {
+            "value": 0.015625,
+            "count": 307
+          },
+          {
+            "value": 0.0234375,
+            "count": 4
+          },
+          {
+            "value": 0.046875,
+            "count": 107
+          },
+          {
+            "value": 0.0546875,
+            "count": 3
+          },
+          {
+            "value": 0.0625,
+            "count": 1
+          }
+        ],
+        "improvement_infeasible_to_feasible": [
+          {
+            "value": 0.0,
+            "count": 7
+          },
+          {
+            "value": 0.0078125,
+            "count": 15
+          },
+          {
+            "value": 0.015625,
+            "count": 150
+          },
+          {
+            "value": 0.0234375,
+            "count": 2
+          },
+          {
+            "value": 0.03125,
+            "count": 3
+          },
+          {
+            "value": 0.0625,
+            "count": 3
+          }
+        ],
+        "mean_hamming": 2.0372636262513906,
+        "split": {
+          "train_pairs": 1691,
+          "val_pairs": 107,
+          "train_inputs": 423,
+          "val_inputs": 21,
+          "inputs_in_both": 0,
+          "prompts_in_both": 0,
+          "targets_in_both": 79,
+          "val_targets_not_in_train": 9
+        },
+        "oracle_queries_for_the_pairs": 0,
+        "environment": {
+          "python": "3.13.14",
+          "platform": "Windows-11-10.0.26300-SP0",
+          "numpy": "2.5.5",
+          "git": {
+            "commit": "173d45ec8a2494630418f7f8a8d2fb04a3444d27",
+            "dirty": true
+          }
+        }
+      },
+      "evaluation_panel": {
+        "status": "built",
+        "path": "data/sft/f2_seed70217-n1000-g10-ga70217-init70217-v1/eval_prompts.jsonl",
+        "sha256": "59e17afd02ff9adb05ce54af7a98386f37ca63e493c74d72a903c4af3a769dda",
+        "prompts": 256,
+        "ledger": "data/sft/f2_seed70217-n1000-g10-ga70217-init70217-v1/eval_prompts_ledger.jsonl",
+        "ledger_sha256": "c33874a1b401d80d60a8c11a16684cb10f4ff5d8ad86ee14ec1b73b41987333b",
+        "sampling": "llome_es.data.sample_initial_sequence(oracle, seed), one feasible sequence per seed from the registered seed base upward; a draw that is a sequence of the GA archive (which holds every SFT input and target) or an earlier prompt is skipped (scripts/build_sft_dataset.py)",
+        "first_seed": 4000000,
+        "last_seed": 4000255,
+        "seeds_skipped": [],
+        "experiment_id": "eval-prompts-f2_seed70217-seeds4000000-n256",
+        "config_fingerprint": "4e47a65b351773eb",
+        "oracle": {
+          "oracle_calls_total": 256,
+          "oracle_calls_unique": 256,
+          "cache_hits": 0
+        },
+        "in_ga_archive": 0,
+        "in_training_pairs": 0,
+        "fitness": {
+          "mean": 0.0110931396484375,
+          "median": 0.0078125,
+          "max": 0.0625,
+          "zero": 25,
+          "by_value": [
+            {
+              "value": 0.0,
+              "count": 25
+            },
+            {
+              "value": 0.00390625,
+              "count": 50
+            },
+            {
+              "value": 0.0078125,
+              "count": 87
+            },
+            {
+              "value": 0.01171875,
+              "count": 7
+            },
+            {
+              "value": 0.015625,
+              "count": 58
+            },
+            {
+              "value": 0.0234375,
+              "count": 1
+            },
+            {
+              "value": 0.03125,
+              "count": 25
+            },
+            {
+              "value": 0.046875,
+              "count": 1
+            },
+            {
+              "value": 0.0625,
+              "count": 2
+            }
+          ]
+        }
+      },
+      "archive_panel": {
+        "status": "built",
+        "path": "data/eval_panels/f2_seed70217-archive-round1-seeds-v1/prompts.jsonl",
+        "sha256": "ac5cc128c1ea5e37e8fe4b78d1b96bc77086c9da33b3832ce6bf3392cfbb067f",
+        "prompts": 64,
+        "manifest": "data/eval_panels/f2_seed70217-archive-round1-seeds-v1/manifest.json",
+        "manifest_sha256": "05d1e315eccc4659e3b610554d42c993af71746274e1ba790de1c9a9f96bd6a6",
+        "ordered_sequences_sha256": "c2bfb61f60be6cc62d12c2c95a93d0a0c68a80a19b90d5875ae481b9c085ec49",
+        "source_ga_sequences_sha256": "c9a20459542276caca98618fb1bf5f1ba91e4294d2355c5b72aa34bc149a84b4",
+        "selector": {
+          "policy": "cumulative_diverse",
+          "version": 1,
+          "seeds": 64,
+          "round": 1,
+          "master_seed": 0,
+          "stream": "diverse_seed_selection",
+          "seed": 3682409895
+        },
+        "selector_configuration": "configs/marge/oos05_diverse_marge_v1.json",
+        "selector_configuration_sha256": "4a705c06053fc9831a187e9da273fc7db4c822be517276c24ea7cb09e92dd648",
+        "round_one_seeds_file_sha256": "4b34d8d72b13cf1df864db7456b546a5c8c636b6258c81363c333dc4938a4e9f",
+        "new_oracle_evaluations": 0,
+        "fitness": {
+          "mean": 0.0220947265625,
+          "min": 0.015625,
+          "max": 0.0625,
+          "by_value": [
+            {
+              "value": 0.015625,
+              "count": 46
+            },
+            {
+              "value": 0.0234375,
+              "count": 7
+            },
+            {
+              "value": 0.03125,
+              "count": 5
+            },
+            {
+              "value": 0.0625,
+              "count": 6
+            }
+          ]
+        },
+        "overlap": {
+          "sft_train_inputs": 4,
+          "sft_train_targets": 35,
+          "sft_val_inputs": 0,
+          "sft_val_targets": 13,
+          "in_any_sft_pair": 38,
+          "independent_panel": 0,
+          "sft_dataset": "data/sft/f2_seed70217-n1000-g10-ga70217-init70217-v1"
+        },
+        "role": "in-distribution diagnostic: the seeds of round 1; GA-archive sequences, not held out from the SFT training data"
+      },
+      "sft_checkpoint": {
+        "run": "oos05-f2_seed70217-r16-lr1e-4-seed0",
+        "path": "checkpoints/sft/oos05-f2_seed70217-r16-lr1e-4-seed0/adapter_final",
+        "configuration": "configs/sft/oos-r16-lr1e-4-seed0.json",
+        "checkpoint": "adapter_final: the adapter after the one epoch",
+        "training_round": 0,
+        "optimization_oracle_evaluations": 0,
+        "in_git": false,
+        "status": "trained",
+        "weights_sha256": "14c5ca086f8ac9c5181dc5fb9c35872cb1230c3941a1a2efdb65d2badb727502",
+        "run_json_sha256": "0241fb5b7d7db5fc37b27442879f7dd323dab837e797c0245cb04bd2b416274d",
+        "record": "results/sft/oos05-f2_seed70217-r16-lr1e-4-seed0/train_run.json",
+        "record_sha256": "0241fb5b7d7db5fc37b27442879f7dd323dab837e797c0245cb04bd2b416274d",
+        "base_model": "EleutherAI/pythia-160m",
+        "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+        "lora": {
+          "rank": 16,
+          "alpha": 32,
+          "dropout": 0.05,
+          "target_modules": [
+            "query_key_value"
+          ]
+        },
+        "trainable_parameters": 589824,
+        "train_examples": 1691,
+        "val_examples": 107,
+        "steps": 106,
+        "initial_val_loss": 0.5562645614704239,
+        "final_val_loss": 0.1682803018070827,
+        "final_train_loss": 0.19717314839363098,
+        "gpu_seconds": 5.588,
+        "device": "cuda",
+        "packages": {
+          "torch": "2.8.0+cu129",
+          "transformers": "4.57.6",
+          "peft": "0.22.0",
+          "accelerate": "1.16.0",
+          "tokenizers": "0.22.2",
+          "numpy": "2.5.4"
+        },
+        "git": {
+          "commit": "dc5e73072318eb56c52752711b4bf3e79f3c5dc0",
+          "dirty": false,
+          "tracked_files_modified": false
+        }
+      },
+      "optimization_runs": {
+        "oos05-diverse-marge-v1": {
+          "configuration": "configs/marge/oos05_diverse_marge_v1.json",
+          "configuration_sha256": "4a705c06053fc9831a187e9da273fc7db4c822be517276c24ea7cb09e92dd648",
+          "mode": "marge",
+          "out_dir": "results/marge/oos05-diverse-marge-v1",
+          "adapters": "checkpoints/marge/oos05-diverse-marge-v1",
+          "status": "finished",
+          "run_json_sha256": "118ad91a10418c2de747445eacae004b40cf26715f83fb257720d0fe2bbb2f63",
+          "ledger_sha256": "e9c45c59335e0172075e260adaf5c8d0d662e0238dadcf2329a237f82a15910d",
+          "ledger_in_git": false,
+          "completed_rounds": 15,
+          "new_oracle_evaluations": 29435,
+          "best_fitness": 0.421875,
+          "generation_attempts": 126720,
+          "experiment_id": "marge-iterative-oos05-diverse-marge-v1",
+          "config_fingerprint": "74c5d9d1398c5c1b",
+          "initial_adapter": "00034a350a8ae2a5c2a55f77545fb46754adaf08c8e3927d13a55b6b0b5851ab",
+          "final_adapter": "c6a5c7ed0f517ddce673fb663d09b00cb88ceeadbb6e91a29be36400b8a33dc5",
+          "adapters_saved": [
+            "round_01",
+            "round_02",
+            "round_03",
+            "round_04",
+            "round_05",
+            "round_06",
+            "round_07",
+            "round_08",
+            "round_09",
+            "round_10",
+            "round_11",
+            "round_12",
+            "round_13",
+            "round_14",
+            "round_15"
+          ]
+        },
+        "oos05-diverse-frozen-v1": {
+          "configuration": "configs/marge/oos05_diverse_frozen_v1.json",
+          "configuration_sha256": "d832478c573a30c7eb62cc4f0256e0a4e71586e24c4f17cab14a24d7957ecfae",
+          "mode": "frozen",
+          "out_dir": "results/marge/oos05-diverse-frozen-v1",
+          "adapters": null,
+          "status": "finished",
+          "run_json_sha256": "874d8beaff3c9dd09d659d2864122aef70fe6b9b2b08b5c9560ba0ca3269fd97",
+          "ledger_sha256": "52b354a363201b399db062b18dcbdc117ebb282ab8d11b6c440ccb57d57a53aa",
+          "ledger_in_git": false,
+          "completed_rounds": 15,
+          "new_oracle_evaluations": 29196,
+          "best_fitness": 0.421875,
+          "generation_attempts": 126720,
+          "experiment_id": "marge-iterative-oos05-diverse-frozen-v1",
+          "config_fingerprint": "7c61ddaf9c8a39f3",
+          "initial_adapter": "00034a350a8ae2a5c2a55f77545fb46754adaf08c8e3927d13a55b6b0b5851ab",
+          "final_adapter": "00034a350a8ae2a5c2a55f77545fb46754adaf08c8e3927d13a55b6b0b5851ab",
+          "adapters_saved": []
+        }
+      }
+    }
+  }
+}

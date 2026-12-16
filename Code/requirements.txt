@@ -1,0 +1,24 @@
+# Verified on Runpod (RTX 4090, driver 595.112.07, CUDA 13.2 runtime image), 2026-11-29.
+# torch==2.8.0+cu129 is provided by the base image's system site-packages
+# (venv created with --system-site-packages). On a machine without it:
+#   pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu129
+transformers==4.57.6
+tokenizers==0.22.2
+huggingface_hub==0.36.2
+safetensors>=0.4
+numpy>=1.26
+pytest>=8
+# Original Ehrlich implementation (M2). botorch 0.11.1 is LLOME's pin. pytorch-holo
+# 0.0.1 demands numpy<2, hydra-core and wandb, which Ehrlich does not use, so it is
+# installed separately without dependencies:
+#   pip install --no-deps pytorch-holo==0.0.1
+# Verified on the laptop (Python 3.13, torch 2.15.0+cpu), 2026-11-29, and on Runpod
+# (Python 3.12, torch 2.8.0+cu129), 2026-11-30.
+botorch==0.11.1
+# LoRA adapters for SFT (M3C). Installed on Runpod 2026-12-01. peft 0.22.0 warns that it will
+# drop transformers < 5.6 in its next release; it works with the pinned 4.57.6.
+peft==0.22.0
+accelerate==1.16.0
+
+# Plots of the exploration investigation (scripts/archive_decoding.py report). Installed on Runpod 2026-12-04.
+matplotlib==3.11.2

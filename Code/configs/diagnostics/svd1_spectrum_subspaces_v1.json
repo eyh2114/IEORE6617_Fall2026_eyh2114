@@ -1,0 +1,42 @@
+{
+ "name": "svd1-spectrum-subspaces-v1",
+ "version": 1,
+ "purpose": "Experiment SVD-1, sections 1.2 and 1.3: for every LoRA layer of a frozen SFT adapter, the compact singular value decomposition B A = U S V^T (singular values, cumulative spectral energy, the number of singular components that hold 50%, 90%, 95% and 99% of |B A|_F^2; nothing truncated), and the principal angles between the subspace rank scaling searches, span{b_i a_i^T}, and the one a scaling of the singular values would search, span{u_j v_j^T}. CPU only, no base model loaded, zero oracle evaluations. Section 1.1 (the Gram matrix of the rank components) is configs/diagnostics/svd1_rank_geometry_v1.json.",
+ "approval": {
+  "approved": true,
+  "date": "2026-12-09"
+ },
+ "parts": [
+  "spectrum",
+  "subspaces"
+ ],
+ "checkpoints": [
+  {
+   "label": "160m-step98",
+   "base_model": "EleutherAI/pythia-160m",
+   "path": "checkpoints/sft/pilot-r16-lr1e-4-seed0/adapter_final",
+   "weights_sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+   "r": 16,
+   "lora_alpha": 32,
+   "modules": 12
+  },
+  {
+   "label": "1b-step98",
+   "base_model": "EleutherAI/pythia-1b",
+   "path": "checkpoints/sft/lora1b-r16-lr1e-4-seed0/adapter_step98",
+   "weights_sha256": "f7be65ca8aaa5bb6a7f89bedf814905bd62c2b893610b696446bf6d6f279e78e",
+   "r": 16,
+   "lora_alpha": 32,
+   "modules": 16
+  }
+ ],
+ "numerics": {
+  "dtype": "float64",
+  "svd": "of the r x r core R_B R_A^T from the thin QR factors of B and of A^T",
+  "rank_tolerance": "max(n_out, n_in) * eps * largest singular value",
+  "shared_direction": "cosine of a principal angle at least 1 - 1e-9"
+ },
+ "output": {
+  "folder": "results/es/svd1-spectrum-subspaces-v1"
+ }
+}

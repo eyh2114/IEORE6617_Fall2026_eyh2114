@@ -1,0 +1,20 @@
+{
+  "name": "oos-policy-kl-v1",
+  "kind": "oos-policy-kl",
+  "version": 1,
+  "title": "Out-of-sample runs: distance of the final models from their SFT adapter",
+  "purpose": "how far the final Pythia-160M models of the out-of-sample runs are from their SFT adapter in policy KL; CPU, forward passes only, no generation, no oracle call",
+  "registry": {"file": "configs/benchmarks/ehrlich_oos_v1.json", "sha256": "1a19632012e1400e5bdb1ef9779cc165f74e7ed58a57a1ecaf3ea9eff42f8237"},
+  "benchmarks": ["OOS-01", "OOS-02", "OOS-03", "OOS-04", "OOS-05"],
+  "checkpoint_root": ".",
+  "eval_root": "results/oos/eval",
+  "prefixes": {"panel": "archive", "source": "the stored panel evaluation of the SFT adapter (oosNN-sft-initial, archive panel)", "decoding_seed": 0, "mode": "T0.8", "samples_per_prompt": 2, "chunk": 32},
+  "methods": {
+    "MargE": {"kind": "marge", "run": "results/marge/{benchmark}-diverse-marge-v1"},
+    "ES-Reference": {"kind": "es", "run": "results/es/{benchmark}-es-reference-v1"},
+    "ES-LargeStep": {"kind": "es", "run": "results/es/{benchmark}-es-largestep-v1"},
+    "ES-Greedy": {"kind": "es", "run": "results/es/{benchmark}-es-greedy-v1"},
+    "ES-SVD": {"kind": "es", "run": "results/es/{benchmark}-es-svd-v1"},
+    "ES-Adaptive": {"kind": "es", "run": "results/es/{benchmark}-es-adaptive-v1"}
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "name": "product-svd-reward-signal-v1",
+  "kind": "diagnostic",
+  "version": 1,
+  "purpose": "ProductSVD, Phase 5 (docs/LLOME_PRODUCT_SVD_PHASE5_INSTRUCTIONS.md, docs/ES_PRODUCT_SVD.md): reward-signal calibration of three parameterizations of the primary ES checkpoint at one fixed state (the SFT adapter, z = 0). Six conditions (rank scaling, additive and multiplicative ProductSVD at relative changes q = 0.15 and 0.30 of the effective update), 32 antithetic pairs, two disjoint blocks of 64 GA-archive prompts, two decoding replicates, two responses, scored on one ledger per condition. Does the unchanged isotropic antithetic estimator see a reward signal in each search space? No mean moves, no update is applied, nothing is trained.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-11"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "checkpoint": {
+    "label": "160m-step98",
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "modules": 12,
+    "rank": 16,
+    "lora_alpha": 32,
+    "basis": {
+      "file": "data/es/product-svd-basis-v1/160m-step98.json",
+      "sha256": "781415db4ded8dca7c004f4c23b94bb5452054dd4150a19614eded47134edad2"
+    },
+    "selected_in": "results/sft/selected_checkpoints.json, checkpoints.primary_es_initialization: the SFT adapter every ES experiment starts from"
+  },
+  "ga": {
+    "run": "f2_seed50494-n1000-g10-ga50494-init50494",
+    "sequences_sha256": "ce82345294174e9adf6657ff7fd660990eba3a17bceb1b16c4082186dd13001a"
+  },
+  "inputs": {
+    "file": "configs/diagnostics/product_svd_calibration_v1_inputs.json",
+    "sha256": "2dd5b9387e969c3ea8716c9e1e1b5931e093c5f0346ca30aaca6696b9a14b717",
+    "blocks": [
+      0,
+      1
+    ],
+    "prompts_per_block": 64
+  },
+  "seed": {
+    "master": 2026121101,
+    "rule": "numpy.random.SeedSequence(master, spawn_key=(stream, *key)).generate_state(1)[0], stream the position in seed.streams",
+    "streams": [
+      "direction",
+      "decoding"
+    ]
+  },
+  "conditions": [
+    {
+      "arm": "rank_scaling",
+      "q": 0.15,
+      "sigma_rounded": 0.1542
+    },
+    {
+      "arm": "rank_scaling",
+      "q": 0.3,
+      "sigma_rounded": 0.3084
+    },
+    {
+      "arm": "product_svd_additive",
+      "q": 0.15,
+      "sigma_rounded": 0.15
+    },
+    {
+      "arm": "product_svd_additive",
+      "q": 0.3,
+      "sigma_rounded": 0.3
+    },
+    {
+      "arm": "product_svd_multiplicative",
+      "q": 0.15,
+      "sigma_rounded": 0.15
+    },
+    {
+      "arm": "product_svd_multiplicative",
+      "q": 0.3,
+      "sigma_rounded": 0.3
+    }
+  ],
+  "pairs": 32,
+  "replicates": 2,
+  "responses": 2,
+  "temperature": 0.6,
+  "generation": {
+    "batch_prompts": 64,
+    "max_new_tokens": 80,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "float32"
+  },
+  "rewards": {
+    "primary": "mean_positive_improvement",
+    "objectives": [
+      "mean_positive_improvement",
+      "best_of_two_improvement",
+      "feasibility_rate",
+      "improvement_probability",
+      "novel_improving_rate",
+      "mean_feasible_fitness"
+    ]
+  },
+  "oracle": {
+    "infeasible_reward": -1.0,
+    "budget_per_condition": 32768,
+    "budget_reference": 16384
+  },
+  "logit_diagnostic": {
+    "chunk_prompts": 64
+  },
+  "bands": [
+    [
+      1,
+      4
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      9,
+      16
+    ]
+  ],
+  "comparisons": [
+    {
+      "name": "Weight-matched, q = 0.15",
+      "kind": "weight_matched",
+      "conditions": [
+        "rank_scaling-q0.15",
+        "product_svd_additive-q0.15",
+        "product_svd_multiplicative-q0.15"
+      ]
+    },
+    {
+      "name": "Weight-matched, q = 0.3",
+      "kind": "weight_matched",
+      "conditions": [
+        "rank_scaling-q0.3",
+        "product_svd_additive-q0.3",
+        "product_svd_multiplicative-q0.3"
+      ]
+    },
+    {
+      "name": "Behaviour-matched: rank scaling q = 0.30, multiplicative ProductSVD q = 0.15, with additive ProductSVD q = 0.30 nearby",
+      "kind": "behaviour_matched",
+      "conditions": [
+        "rank_scaling-q0.3",
+        "product_svd_multiplicative-q0.15",
+        "product_svd_additive-q0.3"
+      ]
+    }
+  ],
+  "analysis": {
+    "bootstrap_resamples": 10000,
+    "permutations": 2000,
+    "seed": 2026121108,
+    "leave_out": [
+      1,
+      2,
+      4,
+      8
+    ]
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "scheduled_generation_attempts": {
+    "perturbed_per_condition": 32768,
+    "reference": 16384,
+    "perturbed": 196608,
+    "total": 212992
+  },
+  "out_dir": "results/es/product-svd-reward-signal-v1"
+}

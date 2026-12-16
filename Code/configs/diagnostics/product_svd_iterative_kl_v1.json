@@ -1,0 +1,108 @@
+{
+  "name": "product-svd-iterative-kl-v1",
+  "kind": "product_svd_iterative_kl",
+  "version": 1,
+  "purpose": "Policy KL from the SFT model and effective-weight displacement of the mean after each of the fifteen rounds of the two arms of the iterative ProductSVD experiment, beside the three arms of M4D-V6",
+  "instruction": "docs/LLOME_PRODUCT_SVD_ITERATIVE_INSTRUCTIONS.md, section 3: cumulative effective-weight displacement and policy KL from SFT",
+  "checkpoint": {
+    "label": "160m-step98",
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "modules": 12,
+    "rank": 16,
+    "lora_alpha": 32,
+    "basis": {
+      "file": "data/es/product-svd-basis-v1/160m-step98.json",
+      "sha256": "781415db4ded8dca7c004f4c23b94bb5452054dd4150a19614eded47134edad2"
+    },
+    "selected_in": "results/sft/selected_checkpoints.json, checkpoints.primary_es_initialization: the SFT adapter every ES experiment starts from"
+  },
+  "dimension": 192,
+  "prefixes": {
+    "file": "configs/diagnostics/product_svd_single_update_v1_inputs.json",
+    "sha256": "221e12bb3b09c5779da6183cbd1219ce13a68589c0c465c37922219cd8fa974e",
+    "key": "kl_prefixes",
+    "prefixes_sha256": "6f869c00e08c96b9a8442aa3c9cffa03546e0d87be55198b5be1df0b418ee3e2",
+    "count": 128,
+    "chunk_prompts": 64
+  },
+  "arms": {
+    "A": {
+      "folder": "results/es/product-svd-iterative-arm-a-v1",
+      "config": "configs/es/product_svd_iterative_arm_a.json",
+      "config_sha256": "b4e646e08e5b8f728ed01bf5e4a05c11e24293756da9f06aed772474cf9bf320",
+      "space": "rank_scaling",
+      "rounds": 15,
+      "group": "this experiment"
+    },
+    "B": {
+      "folder": "results/es/product-svd-iterative-arm-b-v1",
+      "config": "configs/es/product_svd_iterative_arm_b.json",
+      "config_sha256": "6f9d46c036a47df13a80f4c50f94a1cadfd8cd1f366e5620d5dc967b9684a314",
+      "space": "product_svd_multiplicative",
+      "rounds": 15,
+      "group": "this experiment"
+    },
+    "V6:A": {
+      "folder": "results/es/m4d-v6-arm-a-v1",
+      "config": "configs/es/m4d_v6_arm_a.json",
+      "config_sha256": "2725437e7b717ce1d222701d6bc72ce63c23157274501f1f06187c932d29f8b2",
+      "space": "rank_scaling",
+      "rounds": 15,
+      "group": "historical: M4D-V6 (another master seed; update of coordinate RMS 0.05)",
+      "result_sha256": "40a00d217ee22948edd6a35ae1360cd1c73a312c9a3055119c506633e66660ee"
+    },
+    "V6:B": {
+      "folder": "results/es/m4d-v6-arm-b-v1",
+      "config": "configs/es/m4d_v6_arm_b.json",
+      "config_sha256": "1824d1470ff0b477e6aae0441555e966e632991af14e74f6858f73babd5f6ca0",
+      "space": "rank_scaling",
+      "rounds": 15,
+      "group": "historical: M4D-V6 (another master seed; update of coordinate RMS 0.05)",
+      "result_sha256": "d442480bb987e18912e99ef2b5d14a3395f5f931a54c0497a86bcc6e22690b28"
+    },
+    "V6:C": {
+      "folder": "results/es/m4d-v6-arm-c-v1",
+      "config": "configs/es/m4d_v6_arm_c.json",
+      "config_sha256": "36866981db498b4ea264c8530b5899408de38e285f6e195a6d0e5979a56e848b",
+      "space": "rank_scaling",
+      "rounds": 15,
+      "group": "historical: M4D-V6 (another master seed; update of coordinate RMS 0.05)",
+      "result_sha256": "69226d60067ea77f647b2f5ec83a707df54cf446a596fd3b8b7fb89a087839da"
+    }
+  },
+  "rules": "runs after the arms are finished; reads each arm's result file (the mean after every round, verified by its hash) and nothing else of a run; no generation, no oracle call, no reward; writes its own folder once; nothing it measures reaches an arm, and it scales no step",
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "out_dir": "results/es/product-svd-iterative-kl-v1"
+}

@@ -1,0 +1,146 @@
+{
+  "name": "m5-adaptive-validation-v1",
+  "kind": "pilot",
+  "purpose": "Does learning a diagonal covariance change what the committed mean learns: the mean positive-improvement reward of the initial SFT mean and of every mean arms A (isotropic), B (adaptive diagonal) and C (adaptive diagonal, trace renormalized) committed in fifteen rounds (46 checkpoints), on the two fixed panels of M4D-V5 at 0.6 and 0.8 under the monitoring seeds of M4D-V5, V6 and V7 (the same master seed and stream, so that the curves compare with theirs directly); the initial mean and the three final means again under fresh seeds of a stream of their own. 188,416 monitoring and 16,384 endpoint attempts. This measures J(mu), the reward of the committed mean; the reward under the learned exploration distribution is measured by configs/es/m5_adaptive_distribution.json.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-12"
+  },
+  "checkpoint": {
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "selected_in": "results/sft/selected_checkpoints.json (primary_es_initialization, step 98); the SFT initialization shared with the MargE runs"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "parameterization": {
+    "name": "rank_scaling",
+    "dim": 192
+  },
+  "panels": {
+    "file": "data/es/m4d-v5-validation-v1/panels.json",
+    "sha256": "e751bb89da3188da9291af457032389c97fe62a928eaf31aefb7da6c165d1d86",
+    "exclusions_file": "data/es/m4d-v5-validation-v1/exclusions.json",
+    "exclusions_sha256": "835693c43a7f67c5dcffe2ddfcdf02edd0b6cd60a2a964364d4966203c58aa66",
+    "names": [
+      "V-E",
+      "V-M"
+    ],
+    "prompts_per_panel": 128,
+    "rule": "configs/es/m4d_v5_validation_panels.json",
+    "rule_sha256": "934009cf16f2c1505c40fc1ecf0aae4597c00a403a084d039fa38fcbacc2b6a1"
+  },
+  "arms": {
+    "A": {
+      "config": "configs/es/m5_adaptive_arm_a.json",
+      "config_sha256": "4f7dba53bea2b87fb4922f56b831b63f2bb14a85df58348de551eab3f365a8a0",
+      "folder": "results/es/m5-adaptive-arm-a-v1"
+    },
+    "B": {
+      "config": "configs/es/m5_adaptive_arm_b.json",
+      "config_sha256": "b7c55104934d3e992e17839cebbf1629267e9836bd331b2c2e6f106af3986185",
+      "folder": "results/es/m5-adaptive-arm-b-v1"
+    },
+    "C": {
+      "config": "configs/es/m5_adaptive_arm_c.json",
+      "config_sha256": "67f2cb96b77572b0f658474041bb3210923147def9fa59226bf503a7dd88b78a",
+      "folder": "results/es/m5-adaptive-arm-c-v1"
+    }
+  },
+  "rounds": 15,
+  "evaluation": {
+    "temperatures": [
+      0.6,
+      0.8
+    ],
+    "replicates": 4,
+    "candidates_per_prompt": 2,
+    "chunk": 64,
+    "endpoint_replicates": 4,
+    "relative_change_minimum_baseline": 0.0005,
+    "reward": "mean_positive_improvement"
+  },
+  "generation": {
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "float32"
+  },
+  "seed": {
+    "master": 2026121055,
+    "streams": [
+      "panel",
+      "panel_order",
+      "monitor",
+      "endpoint",
+      "analysis",
+      "endpoint_v6",
+      "endpoint_v7",
+      "endpoint_m5"
+    ],
+    "rule": "numpy.random.SeedSequence(master, spawn_key=(stream, *key)).generate_state(1)[0], stream the position in seed.streams",
+    "endpoint_stream": "endpoint_m5"
+  },
+  "oracle": {
+    "budget": 204800,
+    "infeasible_reward": -1.0
+  },
+  "scheduled_generation_attempts": {
+    "per_checkpoint": 4096,
+    "monitoring_checkpoints": 46,
+    "monitoring": 188416,
+    "endpoint_policies": 4,
+    "per_endpoint_policy": 4096,
+    "endpoint": 16384,
+    "total": 204800
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "derived_from": {
+    "config": "configs/es/m4d_v7_validation.json",
+    "sha256": "7ff9fca4ad6196ab448da165bbd299d485c7eb93445795f8d63a723cc97856cf",
+    "differences": [
+      "name",
+      "status",
+      "purpose",
+      "approval",
+      "arms",
+      "seed.streams (one appended)",
+      "seed.endpoint_stream",
+      "seed.note",
+      "oracle.budget",
+      "scheduled_generation_attempts",
+      "derived_from"
+    ]
+  }
+}

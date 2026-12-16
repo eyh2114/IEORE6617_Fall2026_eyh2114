@@ -1,0 +1,143 @@
+{
+  "name": "m4d-v7-validation-v1",
+  "kind": "pilot",
+  "status": "The fixed validation of the learning-rate comparison of M4D-V7, part B (docs/ES_V7.md, docs/LLOME_ES_V7_INSTRUCTIONS.md, sections 19 to 21). Read-only on the arms: run once, after the two trajectories are complete. Never rewritten once written.",
+  "purpose": "Does the larger update translate into validation reward: the mean positive-improvement reward of the initial SFT mean and of every mean arms L (update RMS 0.05) and H (0.10) committed in fifteen rounds (31 checkpoints), on the two fixed panels of M4D-V5 at 0.6 (primary) and 0.8 under the monitoring seeds of M4D-V5 and V6 (the same master seed and stream, so that the curves compare with theirs directly); the initial mean and the two final means again under fresh seeds of a stream of their own (not the endpoint seeds of V5 or V6). 126,976 monitoring and 12,288 endpoint attempts. The saved MargE adapters are not decoded again: their observations under these monitoring seeds are those of results/es/m4d-v6-validation-v1, which the analysis reads.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-12"
+  },
+  "checkpoint": {
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "selected_in": "results/sft/selected_checkpoints.json (primary_es_initialization, step 98); the SFT initialization shared with the MargE runs"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "parameterization": {
+    "name": "rank_scaling",
+    "dim": 192
+  },
+  "panels": {
+    "file": "data/es/m4d-v5-validation-v1/panels.json",
+    "sha256": "e751bb89da3188da9291af457032389c97fe62a928eaf31aefb7da6c165d1d86",
+    "exclusions_file": "data/es/m4d-v5-validation-v1/exclusions.json",
+    "exclusions_sha256": "835693c43a7f67c5dcffe2ddfcdf02edd0b6cd60a2a964364d4966203c58aa66",
+    "names": [
+      "V-E",
+      "V-M"
+    ],
+    "prompts_per_panel": 128,
+    "rule": "configs/es/m4d_v5_validation_panels.json",
+    "rule_sha256": "934009cf16f2c1505c40fc1ecf0aae4597c00a403a084d039fa38fcbacc2b6a1"
+  },
+  "arms": {
+    "L": {
+      "config": "configs/es/m4d_v7_arm_l.json",
+      "config_sha256": "8627b98403a9db4cc7f8df405785094bec13968bb03881e78793b8ddff6038f0",
+      "folder": "results/es/m4d-v7-arm-l-v1"
+    },
+    "H": {
+      "config": "configs/es/m4d_v7_arm_h.json",
+      "config_sha256": "2bce28ccdf3951f54f3cbe7c4da9ea1af27ff2a37bb238ab55bcb6192e1012ec",
+      "folder": "results/es/m4d-v7-arm-h-v1"
+    }
+  },
+  "rounds": 15,
+  "evaluation": {
+    "temperatures": [
+      0.6,
+      0.8
+    ],
+    "replicates": 4,
+    "candidates_per_prompt": 2,
+    "chunk": 64,
+    "endpoint_replicates": 4,
+    "relative_change_minimum_baseline": 0.0005,
+    "reward": "mean_positive_improvement"
+  },
+  "generation": {
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "float32"
+  },
+  "seed": {
+    "master": 2026121055,
+    "streams": [
+      "panel",
+      "panel_order",
+      "monitor",
+      "endpoint",
+      "analysis",
+      "endpoint_v6",
+      "endpoint_v7"
+    ],
+    "rule": "numpy.random.SeedSequence(master, spawn_key=(stream, *key)).generate_state(1)[0], stream the position in seed.streams",
+    "endpoint_stream": "endpoint_v7"
+  },
+  "oracle": {
+    "budget": 139264,
+    "infeasible_reward": -1.0
+  },
+  "scheduled_generation_attempts": {
+    "per_checkpoint": 4096,
+    "monitoring_checkpoints": 31,
+    "monitoring": 126976,
+    "endpoint_policies": 3,
+    "per_endpoint_policy": 4096,
+    "endpoint": 12288,
+    "total": 139264
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "derived_from": {
+    "config": "configs/es/m4d_v6_validation.json",
+    "sha256": "62abe991d265e0719eb11361603bbc72a3a797a490f8308c5c01e408ccb59635",
+    "differences": [
+      "name",
+      "status",
+      "purpose",
+      "approval",
+      "arms",
+      "seed.streams (one appended)",
+      "seed.endpoint_stream",
+      "seed.note",
+      "external_policies (removed: the MargE observations of the V6 validation are reused)",
+      "oracle.budget",
+      "scheduled_generation_attempts",
+      "panels.note",
+      "derived_from"
+    ]
+  }
+}

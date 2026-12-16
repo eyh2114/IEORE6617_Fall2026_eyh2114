@@ -1,0 +1,201 @@
+{
+  "name": "crossed-generation-v1",
+  "purpose": "Experiment 3B of the search bottleneck investigation: at the plateau state of the ten-round runs, does a model's proposal distribution reach above 0.421875 when it is given more attempts, and is that a property of the model or of the seeds? The frozen SFT adapter and the MargE adapter trained at the end of round 10 each generate from both fixed seed panels (the 64 seeds each arm would have started round 11 from), with the search of the primary runs. Three decoding replications at 8,448 attempts, each extended to 33,024; the native MargE combination to 123,136. The complete candidate pools are scored offline.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-04"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "panels": {
+    "folder": "results/marge/plateau-panels-v1",
+    "sha256": {
+      "marge": "98695f8145a08816036127af346905b6a9c2c7a161beefa4bc0228f796befcba",
+      "frozen": "a98c26b9121707b871cc95d073ba488a2904d5eab2332f40c6cd473cc89fe36d"
+    }
+  },
+  "arms": {
+    "marge": {
+      "run": "results/marge/b5-pilot-v1-ext10",
+      "config_name": "b5-pilot-v1-ext10",
+      "ledger_sha256": "bdce749f0b9e2990958336a6af665f9c47b004b355a465e99ad1b9adc56e5600"
+    },
+    "frozen": {
+      "run": "results/marge/b5-pilot-frozen-v1-ext10",
+      "config_name": "b5-pilot-frozen-v1-ext10",
+      "ledger_sha256": "676969c27179b2c889356408eeaf63ee93dc2962cc3eb8fde525d685761dcb64"
+    }
+  },
+  "incumbent_fitness": 0.421875,
+  "base": {
+    "sft_run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "file_sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "adapter_digest": "c0a70d035b9ef72258d56d8e83190f6a65d5e79ef2abaa5babf4a1e3d4a57479"
+  },
+  "models": {
+    "sft": {
+      "title": "SFT adapter",
+      "file_sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+      "adapter_digest": "c0a70d035b9ef72258d56d8e83190f6a65d5e79ef2abaa5babf4a1e3d4a57479"
+    },
+    "marge10": {
+      "title": "MargE round-10 adapter",
+      "folder": "checkpoints/marge/b5-pilot-v1-ext10/round_10",
+      "trained_by": "marge",
+      "after_round": 10,
+      "file_sha256": "58e6b216a87604ed498c942c2fed9f0dbe13960bcc27377413a0202fd5c58e9e",
+      "adapter_digest": "a4ade39acf14ffc78549035da309c5b906a7fd87e329735bebd94ffe1dd7f91b"
+    }
+  },
+  "combinations": {
+    "marge10-on-marge": {
+      "model": "marge10",
+      "panel": "marge",
+      "blocks": 15,
+      "native": true
+    },
+    "marge10-on-frozen": {
+      "model": "marge10",
+      "panel": "frozen",
+      "blocks": 12
+    },
+    "sft-on-marge": {
+      "model": "sft",
+      "panel": "marge",
+      "blocks": 12
+    },
+    "sft-on-frozen": {
+      "model": "sft",
+      "panel": "frozen",
+      "blocks": 12,
+      "native": true
+    }
+  },
+  "search": {
+    "seeds": 64,
+    "depth": 4,
+    "samples": 16,
+    "temperatures": [
+      0.8,
+      1.0
+    ],
+    "greedy": true,
+    "continuation": "max_likelihood",
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "score_batch": 64
+  },
+  "decoding": {
+    "blocks": 15,
+    "greedy_base": 40000,
+    "block_base": 41000,
+    "block_step": 1000,
+    "rule": "decoding seed of a generation call = base + 100 * slot + depth (slot 0 greedy, 1 for T 0.8, 2 for T 1.0); block k has base 41000 + 1000 (k - 1) in every combination"
+  },
+  "budgets": {
+    "8448": {
+      "blocks": [
+        [
+          1
+        ],
+        [
+          5
+        ],
+        [
+          9
+        ]
+      ],
+      "title": "the primary runs' round"
+    },
+    "33024": {
+      "blocks": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          9,
+          10,
+          11,
+          12
+        ]
+      ],
+      "title": "intermediate"
+    },
+    "123136": {
+      "blocks": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      ],
+      "combinations": [
+        "marge10-on-marge"
+      ],
+      "title": "about the paper's allowance; the native MargE combination"
+    }
+  },
+  "acquisition": {
+    "candidates": 2000,
+    "priority_seed": 557714539,
+    "repetitions": 200,
+    "upper_fraction": 0.4,
+    "mixed_upper_share": 0.5,
+    "seed": 0
+  },
+  "likelihood_quantiles": 5,
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "oracle": {
+    "infeasible_reward": -1.0,
+    "budget": 418816
+  }
+}

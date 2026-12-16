@@ -1,0 +1,142 @@
+{
+  "name": "phase4-revised-160m-step98",
+  "purpose": "Measure whether antithetic reward differences in two low-dimensional parameterizations carry directional signal for the improvement rewards, before any iterated ES. No parameter update is made in this experiment.",
+  "checkpoint": {
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e"
+  },
+  "precision": "float32",
+  "parameterizations": {
+    "random_projection": {
+      "map": "theta_SFT + D P z, P = 96 Q (96 = sqrt(d / p) = sqrt(589824 / 64)), Q with orthonormal columns; sigma is in the normalized RMS units of the full-adapter per-tensor rho",
+      "dim": 64,
+      "projection_seed": 0,
+      "q_sha256": "b64335cf86ba97baf82cea8f30dd675fa521d43401712ba348d1c714daf220bb",
+      "scales": [
+        {
+          "sigma": 0.2737,
+          "calibrated_relative_change_of_BA": 0.4
+        },
+        {
+          "sigma": 0.5773,
+          "calibrated_relative_change_of_BA": 0.9
+        }
+      ],
+      "factor": 96.0,
+      "direction_seed_start": 3000
+    },
+    "rank_scaling": {
+      "map": "lora_B = lora_B_SFT * (1 + z), lora_A frozen",
+      "dim": 192,
+      "scales": [
+        {
+          "sigma": 0.1566,
+          "calibrated_relative_change_of_BA": 0.15
+        },
+        {
+          "sigma": 0.4175,
+          "calibrated_relative_change_of_BA": 0.4
+        }
+      ],
+      "direction_seed_start": 4000
+    }
+  },
+  "scale_choice": "Approved. Scales are paired across parameterizations by measured behaviour (share of the SFT adapter's outputs reproduced under the same decoding seed: projection 51% and 28%, rank scaling 61% and 34%), not by equal sigma or equal change of B A. The two parameterizations share the target change of B A of 0.4 (projection lower scale, rank scaling upper scale); that comparison is reported too. See results/es/calibration-160m-step98/report.md.",
+  "perturbation": "z = sigma * eps, eps standard normal from a CPU generator; antithetic pairs +z and -z; Gaussian, not rescaled to an exact norm",
+  "directions": 32,
+  "prompts": {
+    "set": "f2_seed50494-prompts-seeds2000000-n256-v1",
+    "sha256": "f45e1b5117c8a25c0feb6415be9505e239dda56c3e949e8bfad683676c9da4dd",
+    "blocks": {
+      "A": [
+        0,
+        63
+      ],
+      "B": [
+        64,
+        127
+      ]
+    }
+  },
+  "generation": {
+    "candidates_per_prompt": 4,
+    "temperature": 0.2,
+    "top_p": 1.0,
+    "top_k": 0,
+    "max_new_tokens": 80,
+    "decoding_seeds": [
+      400,
+      401
+    ],
+    "matching": "the same decoding seeds and batches for +z, -z and the unperturbed adapter (common random numbers)",
+    "batch_prompts": 128
+  },
+  "unperturbed_reference": {
+    "decoding_seeds": [
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408,
+      409,
+      410,
+      411,
+      412,
+      413,
+      414,
+      415
+    ],
+    "use": "decoding-noise reference for independent seeds, as in M4A; seeds 400 and 401 are also the matched reference for the perturbed models"
+  },
+  "rewards": {
+    "primary_training": "mean_positive_improvement",
+    "secondary_training_and_policy_evaluation": "best_of_k (k = 4)",
+    "positive_control": "feasible_rate",
+    "infeasible_reward": -1.0
+  },
+  "report": [
+    "antithetic differences D per direction, reward, scale and parameterization",
+    "directional SNR, sign agreement and correlation of D across the two decoding seeds (within each prompt block)",
+    "the same across the two prompt blocks (seed-averaged D), reported separately from the decoding-seed agreement",
+    "gradient-estimate cosine between blocks and between seeds",
+    "parse, feasibility, copying and diversity per scale",
+    "generated candidates, oracle_calls_unique, oracle_calls_total, cache_hits, gpu_seconds",
+    "agreement and gradient cosines across perturbation scales (same directions, two sigmas)",
+    "rank scaling: cosine of each reward gradient with the normalized all-ones direction",
+    "projection against rank scaling at the shared target change of B A of 0.4"
+  ],
+  "safeguards": {
+    "oracle": "one TrackedOracle on load_f2() with experiment_id and config fingerprint; ledger.jsonl",
+    "oracle_budget_unique": 40000,
+    "resume": "evals.jsonl checkpoint, --resume",
+    "integrity": [
+      "adapter restored bit for bit after every model",
+      "adapter file SHA-256 unchanged",
+      "base weights SHA-256 unchanged",
+      "validation loss before equals after"
+    ],
+    "on_budget": "stop before scoring the batch that would exceed the cap; report incomplete cells; analyse only directions complete in every cell"
+  },
+  "estimated_cost": {
+    "evaluations": 528,
+    "candidates": 270336,
+    "gpu_minutes": "about 20 on the RTX 4090 at 4.2 ms per candidate"
+  },
+  "excluded": [
+    "adaptive covariance learning",
+    "any parameter update or iterated ES",
+    "the development prompts (eval_prompts.jsonl)",
+    "the confirmatory prompts (data/es/f2_seed50494-confirmatory-prompts-seeds3000000-n256-v1)"
+  ],
+  "reserved": {
+    "single_update_validation": "ES prompts 128 to 255 with fresh decoding seeds; exploratory; not part of this run",
+    "confirmatory_prompts": "data/es/f2_seed50494-confirmatory-prompts-seeds3000000-n256-v1: entirely unused"
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "name": "m5-adaptive-arm-a-v1",
+  "kind": "pilot",
+  "arm": "A",
+  "purpose": "Arm A of three on one archive loop from the SFT adapter and the GA archive, master seed 2026121208, fifteen rounds: isotropic reference: the search distribution of arm A of M4D-V6 through the adaptive loop with covariance learning off (the covariance gradient is computed and recorded, never applied). Everything else is arm A of M4D-V6 (configs/es/m4d_v6_arm_a.json: 32 directions, 64 prompts, two decoding replicates at 0.6 under pairwise common random numbers, mean update of coordinate RMS 0.05, the mean evaluations, refinement and acquisition) under a new master seed: a new trajectory from z = 0, l = 0 and the GA archive, not a continuation of any run. The three arms share the master seed and therefore the round-1 panel, every standardized direction, the decoding seeds and the refinement seeds; their round-1 populations, rewards and mean updates are the same, and they differ from round 2 on through the covariance alone. Arms B and C have the same covariance learning rate. The covariance shapes the population only: the mean evaluations and the refinement use the committed mean.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-12"
+  },
+  "checkpoint": {
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "selected_in": "results/sft/selected_checkpoints.json (primary_es_initialization, step 98); the SFT initialization shared with the MargE runs"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "initial_archive": {
+    "ga_run": "f2_seed50494-n1000-g10-ga50494-init50494",
+    "sequences_sha256": "ce82345294174e9adf6657ff7fd660990eba3a17bceb1b16c4082186dd13001a",
+    "distinct_sequences": 1059,
+    "feasible_sequences": 618,
+    "historical_oracle": {
+      "oracle_calls_total": 10001,
+      "oracle_calls_unique": 1059,
+      "cache_hits": 8942
+    },
+    "use": "read-only: the cumulative archive at the start, the prompt pool of round 1 and the labels the oracle cache knows without a new evaluation. Best fitness 0.09375. The held-back sequences (validation_exclusions) stay in the archive with their labels and are never a training prompt, an elite seed or an eligibility neighbour.",
+    "excluded": [
+      "the development prompts (data/sft/.../eval_prompts.jsonl)",
+      "the confirmatory prompts (data/es/f2_seed50494-confirmatory-prompts-seeds3000000-n256-v1)",
+      "the fixed ES training prompts of M4A and M4B (data/es/f2_seed50494-prompts-seeds2000000-n256-v1)",
+      "every sequence and score of the earlier ES experiments, of the MargE runs and of the offline studies of them",
+      "every sequence, label and mean of M4D-V2, of its follow-up diagnostics and of the offline analyses of them (results/es/m4d-v2-*, m4d-v3-offline-v1)",
+      "every sequence, label and mean of M4D-V3, of the fixed-state diagnostics M4D-V4A and M4D-V4B and of their analyses",
+      "every sequence, label and mean of M4D-V5 (results/es/m4d-v5-*): its arms, its validation and its analysis",
+      "every sequence, label and mean of M4D-V6 (results/es/m4d-v6-*): its arms, its validation and its analysis",
+      "every candidate, output and label of the extrapolation diagnostic of M4D-V7 (part A: data/es/m4d-v7-extrapolation-v1, results/es/m4d-v7-extrapolation-v1)",
+      "every sequence, label and mean of the arms and the validation of M4D-V7 (results/es/m4d-v7-*)",
+      "every number of the CPU studies of the adaptive ES (results/es/m5-adaptive-cpu-v1): the covariance learning rate was chosen with them by hand and is a setting of this file; the run reads nothing of them",
+      "every output, label and result of a fixed validation of this experiment and of the evaluation of its learned distributions (scripts/es_adaptive_distribution.py): the run reads the list of held-back sequences and nothing else of them"
+    ]
+  },
+  "validation_exclusions": {
+    "file": "data/es/m4d-v5-validation-v1/exclusions.json",
+    "sha256": "835693c43a7f67c5dcffe2ddfcdf02edd0b6cd60a2a964364d4966203c58aa66",
+    "sequences": 256
+  },
+  "parameterization": {
+    "name": "rank_scaling",
+    "dim": 192,
+    "map": "lora_B = lora_B_SFT * (1 + z), one coordinate per rank component, always relative to the immutable SFT adapter; lora_A and the base weights frozen",
+    "initial_coordinates": "zero"
+  },
+  "rounds": 15,
+  "perturbation": {
+    "distribution": "diagonal_gaussian",
+    "antithetic": true,
+    "sigma": 0.1566,
+    "directions": 32,
+    "decoding_replicates": 2,
+    "decoding": "sampled",
+    "common_random_numbers": "pairwise",
+    "learn_covariance": false,
+    "covariance_learning_rate": null,
+    "normalize_covariance_trace": false,
+    "initial_log_scale": "zero"
+  },
+  "update": {
+    "rule": "normalized_gradient_ascent",
+    "gradient": "replicate_averaged_antithetic",
+    "applied": true,
+    "zero_gradient": "no_op",
+    "rms": 0.05,
+    "estimator": "D_i = J(mu + sigma s eps_i) - J(mu - sigma s eps_i), J the mean reward over the training prompts and decoding replicates (averaged before the difference); g_mu = sum_i D_i (eps_i / s) / (2 sigma m)",
+    "mean_estimator": "g_mu = sum_i D_i (eps_i / s) / (2 m sigma), D_i = J_i+ - J_i-",
+    "covariance_estimator": "g_l = sum_i (M_i - mean(M)) (eps_i^2 - 1) / (m - 1), M_i = (J_i+ + J_i-) / 2",
+    "covariance_rule": "l <- l + covariance_learning_rate * g_l, the raw estimate (not normalized); with normalize_covariance_trace then l <- l - (1/2) log(mean(exp(2 l))), a renormalization after the update and not the gradient of a constrained objective; an exactly zero g_l, or covariance learning off, leaves l bit for bit"
+  },
+  "training": {
+    "prompts": 64,
+    "candidates_per_prompt": 1,
+    "temperature": 0.6,
+    "reward": "mean_positive_improvement",
+    "reward_definition": "r(x, y) = max(0, f(y) - f(x)) if y parses and is feasible, else 0; J = the mean of r over all scheduled attempts of an evaluation",
+    "panel": {
+      "policy": "improvement_potential_nested",
+      "round_one": "uniform_initial_archive",
+      "prompts": 128,
+      "block": 64,
+      "quotas_per_block": {
+        "R": {
+          "eligible": 18,
+          "unrestricted": 6
+        },
+        "E": {
+          "eligible": 18,
+          "unrestricted": 6
+        },
+        "H": {
+          "eligible": 12,
+          "unrestricted": 4
+        }
+      },
+      "neighbours": "strictly_fitter_feasible_in_the_arm_archive",
+      "within": "exact_hamming_radius",
+      "radii": [
+        4,
+        8
+      ]
+    }
+  },
+  "mean_evaluation": {
+    "prompts": 128,
+    "candidates_per_prompt": 1,
+    "replicates": 4,
+    "temperature": 0.6,
+    "when": "before_and_after_update_same_seeds"
+  },
+  "refinement": {
+    "seeds": 64,
+    "seed_policy": "cumulative_diverse",
+    "samples": 16,
+    "temperatures": [
+      0.8,
+      1.0
+    ],
+    "greedy": true,
+    "continuation": "max_likelihood",
+    "score_batch": 64,
+    "depth": 4
+  },
+  "acquisition": {
+    "candidates": 2000,
+    "method": "priority"
+  },
+  "generation": {
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "float32"
+  },
+  "seed": {
+    "master": 2026121208,
+    "derivation": "seed_sequence_spawn_key",
+    "rule": "every seed is numpy.random.SeedSequence(master, spawn_key=(stream, round, index)).generate_state(1)[0], stream the position in the list below, rounds counted from 1; the population's and the mean's decoding seeds have the spawn keys of population_derivation and mean_derivation",
+    "population_derivation": "numpy.random.SeedSequence(master, spawn_key=(stream, round, direction, replicate, block)).generate_state(1)[0]",
+    "mean_derivation": "numpy.random.SeedSequence(master, spawn_key=(stream, round, replicate, block)).generate_state(1)[0]",
+    "streams": [
+      "selection",
+      "elite_selection",
+      "mean",
+      "population",
+      "elite",
+      "direction",
+      "cohort_selection",
+      "frozen_population",
+      "transfer",
+      "diverse_seed_selection",
+      "refinement_decoding",
+      "candidate_selection",
+      "pairwise_population",
+      "potential_selection",
+      "v5_population",
+      "v5_mean",
+      "v5_panel",
+      "random_update"
+    ],
+    "stream_use": {
+      "selection": "the ordered panel of round 1 (uniform over the feasible GA archive without the held-back sequences; the same in every arm)",
+      "elite_selection": "not used by this loop (a stream of M4D; kept so that shared streams give the same seeds)",
+      "mean": "not used by this loop",
+      "population": "not used by this loop",
+      "elite": "not used by this loop",
+      "direction": "one seed per perturbation direction and round: the arms share the direction bank (arm D's first 32 directions of a round are the 32 of the other arms)",
+      "cohort_selection": "not used by this loop",
+      "frozen_population": "not used by this loop",
+      "transfer": "not used by this loop",
+      "diverse_seed_selection": "elite seeds: priorities that break equal Hamming distances",
+      "refinement_decoding": "refinement: one seed per decoding mode and step",
+      "candidate_selection": "the seeded priority that chooses which distinct refinement candidates are scored",
+      "pairwise_population": "not used by this loop",
+      "potential_selection": "not used by this loop",
+      "v5_population": "decoding of the perturbed models: one seed per direction, decoding replicate and block of 64 prompts, shared by its two signs and by nothing else; the arm is not in the key, so two arms decode the same direction on the same block and replicate under the same random numbers (not used with greedy decoding)",
+      "v5_mean": "decoding of the mean: one seed per one-candidate replicate and block, the same before (phase A) and after (phase D) the update",
+      "v5_panel": "the ordered panel from round 2 on: the draws of each block of 64 (per cohort: eligible at each radius, eligible slots without potential, unrestricted; then the fallbacks)",
+      "random_update": "arm E: the direction of the round's step, independent of every other stream"
+    }
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "oracle": {
+    "budget": 168240,
+    "infeasible_reward": -1.0
+  },
+  "scheduled_generation_attempts": {
+    "per_round": {
+      "mean_before": 512,
+      "population": 8192,
+      "mean_after": 512,
+      "refinement": 8448
+    },
+    "per_round_total": 17664,
+    "run": 264960
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "run_with": [
+    "results/es/m5-adaptive-arm-b-v1",
+    "results/es/m5-adaptive-arm-c-v1"
+  ],
+  "derived_from": {
+    "config": "configs/es/m4d_v6_arm_a.json",
+    "sha256": "2725437e7b717ce1d222701d6bc72ce63c23157274501f1f06187c932d29f8b2",
+    "differences": [
+      "name",
+      "arm",
+      "status",
+      "purpose",
+      "approval",
+      "perturbation.distribution",
+      "perturbation.learn_covariance",
+      "perturbation.covariance_learning_rate",
+      "perturbation.normalize_covariance_trace",
+      "perturbation.initial_log_scale",
+      "perturbation.note",
+      "update.estimator",
+      "update.mean_estimator",
+      "update.covariance_estimator",
+      "update.covariance_rule",
+      "update.note",
+      "seed.master",
+      "run_with",
+      "initial_archive.excluded",
+      "manifest.note",
+      "derived_from"
+    ]
+  }
+}

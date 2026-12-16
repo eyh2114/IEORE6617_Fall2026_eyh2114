@@ -1,0 +1,178 @@
+{
+ "name": "m5-adaptive-cpu-v1",
+ "kind": "diagnostic",
+ "status": "CPU studies of the adaptive diagonal Gaussian ES (M5; docs/ES_ADAPTIVE.md, docs/LLOME_ADAPTIVE_ES_INSTRUCTIONS.md, section 16): synthetic optimization, the covariance gradients of the finished isotropic populations, and the calibration of the covariance learning rate. No model, no oracle call, no GPU. The result folders it reads are finished results: read, never written. Diagnostic: nothing it computes is an input of a run. Not rewritten once its result exists; another study gets another name.",
+ "sigma": 0.1566,
+ "dimension": 192,
+ "adapter": {
+  "file": "checkpoints/sft/pilot-r16-lr1e-4-seed0/adapter_final/adapter_model.safetensors",
+  "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+  "rank": 16,
+  "alpha": 32,
+  "use": "the SFT adapter's file alone (no base model): the Frobenius norms of its rank components, for the expected change of the effective weights under a perturbation"
+ },
+ "synthetic": {
+  "seed": 2026121201,
+  "replications": 20,
+  "directions": 32,
+  "sigma": 0.1566,
+  "mean_update_rms": 0.05,
+  "cases": [
+   {
+    "label": "L1: linear, no noise",
+    "objective": "linear",
+    "dimension": 192,
+    "rounds": 15,
+    "gradient_norm": 1.0,
+    "pair_noise": 0.0,
+    "learning_rate": 7.0
+   },
+   {
+    "label": "L2: linear, pair noise",
+    "objective": "linear",
+    "dimension": 192,
+    "rounds": 15,
+    "gradient_norm": 1.0,
+    "pair_noise": 1.0,
+    "first_update_rms": 0.02
+   },
+   {
+    "label": "L3: linear, pair noise, 150 rounds",
+    "objective": "linear",
+    "dimension": 192,
+    "rounds": 150,
+    "gradient_norm": 1.0,
+    "pair_noise": 1.0,
+    "first_update_rms": 0.02
+   },
+   {
+    "label": "Q1: quadratic, 16 coordinates, 150 rounds",
+    "objective": "quadratic",
+    "dimension": 16,
+    "rounds": 150,
+    "curvature_range": [
+     0.1,
+     10.0
+    ],
+    "target_rms": 1.0,
+    "pair_noise": 0.0,
+    "first_update_rms": 0.05
+   },
+   {
+    "label": "Q2: quadratic, 192 coordinates, 15 rounds",
+    "objective": "quadratic",
+    "dimension": 192,
+    "rounds": 15,
+    "curvature_range": [
+     0.1,
+     10.0
+    ],
+    "target_rms": 1.0,
+    "pair_noise": 0.0,
+    "first_update_rms": 0.02
+   },
+   {
+    "label": "Q3: quadratic, 192 coordinates, 15 rounds, larger rate",
+    "objective": "quadratic",
+    "dimension": 192,
+    "rounds": 15,
+    "curvature_range": [
+     0.1,
+     10.0
+    ],
+    "target_rms": 1.0,
+    "pair_noise": 0.0,
+    "first_update_rms": 0.05
+   },
+   {
+    "label": "Q4: quadratic, 192 coordinates, 150 rounds",
+    "objective": "quadratic",
+    "dimension": 192,
+    "rounds": 150,
+    "curvature_range": [
+     0.1,
+     10.0
+    ],
+    "target_rms": 1.0,
+    "pair_noise": 0.0,
+    "first_update_rms": 0.02
+   },
+   {
+    "label": "Q5: quadratic, 192 coordinates, 150 rounds, pair noise",
+    "objective": "quadratic",
+    "dimension": 192,
+    "rounds": 150,
+    "curvature_range": [
+     0.1,
+     10.0
+    ],
+    "target_rms": 1.0,
+    "pair_noise": 2.0,
+    "first_update_rms": 0.02
+   }
+  ]
+ },
+ "historical": {
+  "seed": 2026121202,
+  "permutations": 2000,
+  "layers": 12,
+  "runs": [
+   "m4d-v6-arm-a-v1",
+   "m4d-v6-arm-b-v1",
+   "m4d-v6-arm-c-v1",
+   "m4d-v5-arm-a-v1",
+   "m4d-v5-arm-b-v1",
+   "m4d-v5-arm-c-v1",
+   "m4d-v5-arm-d-v1",
+   "m4d-v5-arm-e-v1",
+   "m4d-v7-arm-l-v1",
+   "m4d-v7-arm-h-v1",
+   "m4d-v3-arm-a-v1",
+   "m4d-v3-arm-b-v1",
+   "m4d-v2-arm-a-v1",
+   "m4d-v2-arm-b-v1"
+  ],
+  "runs_note": "the instruction names M4D-V4A, V4B, V5 and V6 and gives priority to arm A of V6 and the direction banks of V4A; the arms of V7, V3 and V2 that drew Gaussian populations are added because their observations have the same form. Each is read from rounds/round_NN/training.json (the per-prompt rewards of the population and the direction seeds), which is not in git.",
+  "v4a": {
+   "gradient": "results/es/m4d-v4a-fixed-state-v1/gradient.json",
+   "summary": "results/es/m4d-v4a-fixed-state-v1/summary_estimator.json"
+  },
+  "v4b": {
+   "gradients": {
+    "E": "results/es/m4d-v4b-sampling-v1/E/gradient.json",
+    "M": "results/es/m4d-v4b-sampling-v1/M/gradient.json"
+   }
+  },
+  "not_available": {
+   "the forward-difference collections of M4D-V4B (families g_fd, s_fd)": "one perturbed model per direction and a shared baseline: no antithetic pair, so the pair average M_i of the estimator does not exist for them",
+   "the arms without a Gaussian population (arm C of M4D-V2 and V3: frozen SFT sampling)": "no perturbation directions",
+   "the fixed-prompt ES experiments before M4D (M4A, M4B, Phase 4, the archive sensitivity study)": "not among the instruction's sources; their directions are scaled by other parameterizations and their rewards are on the fixed ES prompts",
+   "any population that is not on this machine": "the per-prompt rewards (rounds/round_NN/training.json, the V4B gradient.json files) are not in git; nothing is regenerated"
+  }
+ },
+ "calibration": {
+  "reference_runs": [
+   "m4d-v6-arm-a-v1",
+   "m4d-v5-arm-a-v1",
+   "m4d-v7-arm-l-v1",
+   "m4d-v7-arm-h-v1"
+  ],
+  "primary_run": "m4d-v6-arm-a-v1",
+  "targets": [
+   0.01,
+   0.02,
+   0.05
+  ],
+  "candidate_rates": [
+   50,
+   100,
+   250,
+   700
+  ],
+  "horizon": 15,
+  "recommended": {
+   "rate": 100,
+   "reason": "With the covariance gradients of the reference allocation, a rate of 100 gives a first update of coordinate RMS about 0.007 in round 1, 0.02 at the median round and 0.035 at the largest (the gradient grows with the spread of the rewards). The historical populations show no covariance signal above what pair averages unrelated to the directions give, so the rate is chosen by what noise alone would do over fifteen rounds: at 100 the log standard deviations would reach a coordinate RMS of about 0.085 (5% to 95% of the relative standard deviations 0.87 to 1.15, a trace 1.5% above the isotropic one without the renormalization), which the synthetic linear case with pair noise suggests costs little, while a coordinate with a consistent gradient of the typical size would move by 0.30. At 250 noise alone would give a coordinate RMS of 0.21 and a ratio of the largest to the smallest standard deviation of about 3; at 50 a consistent signal could hardly show in fifteen rounds. A recommendation for review, not a frozen setting: the prepared configurations carry it as a proposal."
+  }
+ }
+}

@@ -1,0 +1,2 @@
+# Configurations refer to each other by the SHA-256 of their bytes: git must not convert their line endings.
+Code/configs/** -text

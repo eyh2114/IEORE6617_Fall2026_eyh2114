@@ -1,0 +1,164 @@
+{
+  "name": "product-svd-checks-v1",
+  "kind": "diagnostic",
+  "version": 1,
+  "purpose": "ProductSVD parameterization (docs/ES_PRODUCT_SVD.md, docs/LLOME_PRODUCT_SVD_INSTRUCTIONS.md), Phases 1 to 3: the correctness checks of the additive and the multiplicative ProductSVD search spaces on the two project checkpoints (CPU; stage cpu), the sizes that match the three arms in the relative change of the effective update, the validation of the unchanged antithetic estimator on a synthetic quadratic, and the real-model check of the primary ES checkpoint on the GPU (stage model). No oracle call; nothing is trained, updated or scored.",
+  "checkpoints": [
+    {
+      "label": "160m-step98",
+      "base_model": "EleutherAI/pythia-160m",
+      "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+      "run": "pilot-r16-lr1e-4-seed0",
+      "weights": "adapter_final",
+      "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+      "modules": 12,
+      "rank": 16,
+      "lora_alpha": 32,
+      "basis": {
+        "file": "data/es/product-svd-basis-v1/160m-step98.json",
+        "sha256": "781415db4ded8dca7c004f4c23b94bb5452054dd4150a19614eded47134edad2"
+      }
+    },
+    {
+      "label": "1b-step98",
+      "base_model": "EleutherAI/pythia-1b",
+      "revision": "f73d7dcc545c8bd326d8559c8ef84ffe92fea6b2",
+      "run": "lora1b-r16-lr1e-4-seed0",
+      "weights": "adapter_step98",
+      "sha256": "f7be65ca8aaa5bb6a7f89bedf814905bd62c2b893610b696446bf6d6f279e78e",
+      "modules": 16,
+      "rank": 16,
+      "lora_alpha": 32,
+      "basis": {
+        "file": "data/es/product-svd-basis-v1/1b-step98.json",
+        "sha256": "27ef824bc01297cc30e1ef8b7c6e4806118e0a737115f23889a1b9420095c82b"
+      }
+    }
+  ],
+  "primary": "160m-step98",
+  "ga": {
+    "run": "f2_seed50494-n1000-g10-ga50494-init50494",
+    "sequences_sha256": "ce82345294174e9adf6657ff7fd660990eba3a17bceb1b16c4082186dd13001a"
+  },
+  "seed": {
+    "master": 2026121001,
+    "rule": "numpy.random.SeedSequence(master, spawn_key=(stream, *key)).generate_state(1)[0], stream the position in seed.streams",
+    "streams": [
+      "direction",
+      "commit",
+      "toy_direction",
+      "toy_target",
+      "model_decoding"
+    ]
+  },
+  "targets": [
+    0.05,
+    0.15,
+    0.3
+  ],
+  "magnitudes": {
+    "directions": 64,
+    "explicit_directions": 2,
+    "restoration_candidates": 12
+  },
+  "bands": [
+    [
+      1,
+      4
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      9,
+      16
+    ]
+  ],
+  "toy": {
+    "shapes": [
+      [
+        12,
+        4,
+        10
+      ],
+      [
+        9,
+        4,
+        14
+      ],
+      [
+        16,
+        3,
+        8
+      ]
+    ],
+    "adapter_seed": 0,
+    "sigma": 0.1,
+    "populations": [
+      [
+        4,
+        240
+      ],
+      [
+        16,
+        120
+      ],
+      [
+        64,
+        60
+      ]
+    ],
+    "error_tolerance": 0.3,
+    "step_size": 0.05,
+    "updates": 14,
+    "update_directions": 32
+  },
+  "model_check": {
+    "prompts": 16,
+    "responses": 2,
+    "temperature": 0.6,
+    "max_new_tokens": 80,
+    "batch_prompts": 16,
+    "decoding_seeds": 2,
+    "directions": 2,
+    "q": 0.15
+  },
+  "tolerances": {
+    "decomposition": 1e-11,
+    "pseudoinverse": 1e-09,
+    "perturbation": 0.0001,
+    "magnitude": 0.0001
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "out_dir": "results/es/product-svd-checks-v1",
+  "model_out_dir": "results/es/product-svd-model-check-v1"
+}

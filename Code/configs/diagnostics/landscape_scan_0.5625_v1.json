@@ -1,0 +1,38 @@
+{
+  "name": "landscape-scan-0.5625-v1",
+  "purpose": "Does the population at 0.5625 of the two fifteen-round diverse arms hold gateway sequences, sequences at the incumbent fitness with a fitter single substitution? Every single substitution of each arm's breakthrough sequence, of its 64 seeds of round 15 and of a stratified sample of 128 of its other sequences at 0.5625 that were never a seed is scored on a diagnostic ledger.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-06"
+  },
+  "arms": [
+    {
+      "key": "diverse_marge",
+      "label": "Diverse MargE (1A)",
+      "run": "results/marge/d1a-diverse-marge-v1-ext15",
+      "config_name": "d1a-diverse-marge-v1-ext15",
+      "ledger_sha256": "e0685bf914063d47a32d92e487a8d5193ec7e31b729be8b5a3fda4ed9797ac67",
+      "id_prefix": "1A"
+    },
+    {
+      "key": "diverse_frozen",
+      "label": "Diverse frozen SFT (1B)",
+      "run": "results/marge/d1b-diverse-frozen-v1-ext15",
+      "config_name": "d1b-diverse-frozen-v1-ext15",
+      "ledger_sha256": "594ac74f8d0722a352e161af92c59a45414061bf208689f3123311de59210f4f",
+      "id_prefix": "1B"
+    }
+  ],
+  "fitness": 0.5625,
+  "seed_round": 15,
+  "sample": {
+    "size": 128,
+    "seed": 0
+  },
+  "permutations": 10000,
+  "oracle": {
+    "instance_id": "88085dad2b81cf74",
+    "infeasible_reward": -1.0,
+    "budget": 382912
+  }
+}

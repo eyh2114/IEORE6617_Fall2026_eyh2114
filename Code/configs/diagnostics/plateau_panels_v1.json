@@ -1,0 +1,20 @@
+{
+  "name": "plateau-panels-v1",
+  "purpose": "The two fixed seed panels of the plateau-state experiments: for each arm of the ten-round experiment, the 64 seeds the runner would have selected for round 11 from the arm's final archive and its latest scored dataset (round 10's). Shared by the landscape follow-up (single-substitution neighbourhoods of the actual seeds), the conventional mutation comparison and Experiment 3B (crossed model-prompt generation).",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-04"
+  },
+  "arms": {
+    "marge": {
+      "run": "results/marge/b5-pilot-v1-ext10",
+      "config_name": "b5-pilot-v1-ext10",
+      "ledger_sha256": "bdce749f0b9e2990958336a6af665f9c47b004b355a465e99ad1b9adc56e5600"
+    },
+    "frozen": {
+      "run": "results/marge/b5-pilot-frozen-v1-ext10",
+      "config_name": "b5-pilot-frozen-v1-ext10",
+      "ledger_sha256": "676969c27179b2c889356408eeaf63ee93dc2962cc3eb8fde525d685761dcb64"
+    }
+  }
+}

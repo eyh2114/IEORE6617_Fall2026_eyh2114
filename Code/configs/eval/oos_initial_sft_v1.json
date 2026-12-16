@@ -1,0 +1,58 @@
+{
+  "name": "oos-initial-sft-v1",
+  "purpose": "Stage A5 of the out-of-sample Ehrlich benchmark study (docs/LLOME_EHRLICH_OOS_INSTRUCTIONS.md): the instance-specific SFT adapters of the two pilot benchmarks, each on its own fixed panel of 256 held-out prompts, with the registry's protocol (direct generation, temperatures 0.8 and 1.0, 16 samples per prompt per temperature, decoding seeds 0, 1 and 2). A standardized measurement of the initializations: it selects no checkpoint and calibrates no temperature. The development benchmark's SFT adapter (instance 50494, the final checkpoint of pilot-r16-lr1e-4-seed0, step 98) is measured with the same protocol on a panel of its own drawn with the same seed base, for a like-for-like comparison of the three initializations.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-08"
+  },
+  "registry": "configs/benchmarks/ehrlich_oos_v1.json",
+  "out_root": "results/oos/eval",
+  "checkpoints": [
+    {
+      "id": "oos01-sft-initial",
+      "benchmark": "OOS-01",
+      "method": "sft_initialization",
+      "source": "registry",
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "oos02-sft-initial",
+      "benchmark": "OOS-02",
+      "method": "sft_initialization",
+      "source": "registry",
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "dev-sft-initial",
+      "benchmark": "development",
+      "method": "sft_initialization",
+      "instance": "f2_seed50494",
+      "instance_id": "88085dad2b81cf74",
+      "panel": "data/es/f2_seed50494-evaluation-panel-seeds4000000-n256-v1/prompts.jsonl",
+      "panel_sha256": "3d7544c60b9bea46b5d62b0071739ac5b1ae4ab4a616892c549772e109d68f53",
+      "adapter": "checkpoints/sft/pilot-r16-lr1e-4-seed0/adapter_final",
+      "run_config": "checkpoints/sft/pilot-r16-lr1e-4-seed0/run.json",
+      "weights_sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+      "training_round": 0,
+      "optimization_oracle_evaluations": 0,
+      "generating_configuration": "configs/sft/pilot-r16-lr1e-4-seed0.json",
+      "decoding_seeds": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "comparisons": [],
+  "oracle": {
+    "budget_per_instance": 200000
+  }
+}

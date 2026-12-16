@@ -1,0 +1,183 @@
+{
+  "name": "m4d-v6-validation-v1",
+  "kind": "pilot",
+  "status": "The fixed validation of the fifteen-round M4D-V6 experiment (docs/ES_V6.md, docs/LLOME_ES_V6_INSTRUCTIONS.md, sections 6, 7 and 11). Read-only on the arms and on the historical MargE checkpoints: run once, after the three trajectories are complete. Never rewritten once written.",
+  "purpose": "Did a mean learn, and does the learning last: the mean positive-improvement reward of the initial SFT mean and of every mean the three arms committed in fifteen rounds (46 checkpoints), on the two fixed panels of M4D-V5 at 0.6 (primary) and 0.8 under the monitoring seeds of M4D-V5 (the same master seed and stream, so that the curves compare with V5's directly), and the saved adapters of the historical MargE run after its rounds 5, 10 and 15 under the same seeds; the initial mean, the three final means and the final MargE adapter again under fresh seeds of a stream of their own (not V5's endpoint seeds). 200,704 monitoring and 20,480 endpoint attempts.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-11"
+  },
+  "checkpoint": {
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "selected_in": "results/sft/selected_checkpoints.json (primary_es_initialization, step 98); the SFT initialization shared with the MargE runs"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "parameterization": {
+    "name": "rank_scaling",
+    "dim": 192
+  },
+  "panels": {
+    "file": "data/es/m4d-v5-validation-v1/panels.json",
+    "sha256": "e751bb89da3188da9291af457032389c97fe62a928eaf31aefb7da6c165d1d86",
+    "exclusions_file": "data/es/m4d-v5-validation-v1/exclusions.json",
+    "exclusions_sha256": "835693c43a7f67c5dcffe2ddfcdf02edd0b6cd60a2a964364d4966203c58aa66",
+    "names": [
+      "V-E",
+      "V-M"
+    ],
+    "prompts_per_panel": 128,
+    "rule": "configs/es/m4d_v5_validation_panels.json",
+    "rule_sha256": "934009cf16f2c1505c40fc1ecf0aae4597c00a403a084d039fa38fcbacc2b6a1"
+  },
+  "arms": {
+    "A": {
+      "config": "configs/es/m4d_v6_arm_a.json",
+      "config_sha256": "2725437e7b717ce1d222701d6bc72ce63c23157274501f1f06187c932d29f8b2",
+      "folder": "results/es/m4d-v6-arm-a-v1"
+    },
+    "B": {
+      "config": "configs/es/m4d_v6_arm_b.json",
+      "config_sha256": "1824d1470ff0b477e6aae0441555e966e632991af14e74f6858f73babd5f6ca0",
+      "folder": "results/es/m4d-v6-arm-b-v1"
+    },
+    "C": {
+      "config": "configs/es/m4d_v6_arm_c.json",
+      "config_sha256": "36866981db498b4ea264c8530b5899408de38e285f6e195a6d0e5979a56e848b",
+      "folder": "results/es/m4d-v6-arm-c-v1"
+    }
+  },
+  "rounds": 15,
+  "evaluation": {
+    "temperatures": [
+      0.6,
+      0.8
+    ],
+    "replicates": 4,
+    "candidates_per_prompt": 2,
+    "chunk": 64,
+    "endpoint_replicates": 4,
+    "relative_change_minimum_baseline": 0.0005,
+    "reward": "mean_positive_improvement"
+  },
+  "generation": {
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "float32"
+  },
+  "seed": {
+    "master": 2026121055,
+    "streams": [
+      "panel",
+      "panel_order",
+      "monitor",
+      "endpoint",
+      "analysis",
+      "endpoint_v6"
+    ],
+    "rule": "numpy.random.SeedSequence(master, spawn_key=(stream, *key)).generate_state(1)[0], stream the position in seed.streams",
+    "endpoint_stream": "endpoint_v6"
+  },
+  "oracle": {
+    "budget": 221184,
+    "infeasible_reward": -1.0
+  },
+  "scheduled_generation_attempts": {
+    "per_checkpoint": 4096,
+    "monitoring_checkpoints": 49,
+    "monitoring": 200704,
+    "endpoint_policies": 5,
+    "per_endpoint_policy": 4096,
+    "endpoint": 20480,
+    "total": 221184
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "derived_from": {
+    "config": "configs/es/m4d_v5_validation.json",
+    "sha256": "88ab11072c3ab3b0d34e588f5704e367a7f0a7045b4c884197d262a6ad11659e",
+    "differences": [
+      "name",
+      "status",
+      "purpose",
+      "approval",
+      "arms",
+      "rounds",
+      "seed.streams (one appended)",
+      "seed.endpoint_stream",
+      "seed.note",
+      "external_policies",
+      "oracle.budget",
+      "scheduled_generation_attempts",
+      "panels.note",
+      "derived_from"
+    ]
+  },
+  "external_policies": {
+    "source": {
+      "run": "results/marge/d1a-diverse-marge-v1-ext15",
+      "run_json_sha256": "136ed20d97ac4cfc06df9e0320a0b99d28595e6bc15d2f14059afb3132d336df",
+      "checkpoints": "checkpoints/marge/d1a-diverse-marge-v1-ext15",
+      "configuration": "configs/marge/d1a_diverse_marge_v1_ext15.json",
+      "initial_adapter_digest": "c0a70d035b9ef72258d56d8e83190f6a65d5e79ef2abaa5babf4a1e3d4a57479"
+    },
+    "policies": [
+      {
+        "policy": "MargE:5",
+        "arm": "MargE",
+        "round": 5,
+        "adapter": "checkpoints/marge/d1a-diverse-marge-v1-ext15/round_05",
+        "file_sha256": "ec3ffa75584cafdf28993a7d4ebf99a48fe1b2ff9b1c4e739386c2082dd748e1",
+        "adapter_digest": "17c690071dcd56955b0aedb715d750373aa44bf7debbce72bbd089a91155c418"
+      },
+      {
+        "policy": "MargE:10",
+        "arm": "MargE",
+        "round": 10,
+        "adapter": "checkpoints/marge/d1a-diverse-marge-v1-ext15/round_10",
+        "file_sha256": "63a6432012d13f153309d97d5e30cb073462e8af8fdfc4b5005cc9a3d5a37e6e",
+        "adapter_digest": "ab755b38848d105e6192fc480cd91b59c955852a0ccac0d91a91902c330f63f6"
+      },
+      {
+        "policy": "MargE:15",
+        "arm": "MargE",
+        "round": 15,
+        "adapter": "checkpoints/marge/d1a-diverse-marge-v1-ext15/round_15",
+        "file_sha256": "758938e30eef0d744b915d2c40215df4fffac715cc9ce710f9f50c18754d97b1",
+        "adapter_digest": "d1c81b07565cb1cb219f0240271abb2d056b0fd68d6dec88aacc73a99598c860"
+      }
+    ]
+  }
+}

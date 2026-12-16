@@ -1,0 +1,230 @@
+{
+  "name": "m4d-v5-arm-e-v1",
+  "kind": "pilot",
+  "arm": "E",
+  "status": "Arm E of the five-round M4D-V5 pilot (docs/ES_V5.md, docs/LLOME_ES_V5_INSTRUCTIONS.md). One trajectory; exploratory. Never rewritten once written; the run is not extended, repeated or tuned on another arm's results.",
+  "purpose": "Arm E of five on one archive loop from the SFT adapter and the GA archive, master seed 2026121005: random control: the population, panel and estimator of arm A; the mean moves along a random direction of the same size. The arms spend the same 8,192 population attempts a round in different ways (directions, prompts, decoding replicates, greedy or sampled decoding) and are otherwise one loop: the same ordered panel rule, direction bank, mean evaluation, refinement and acquisition, separate archives, states and ledgers. Whether a mean learned is measured by scripts/es_v5_validation.py on two fixed panels the runs never see.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-10"
+  },
+  "checkpoint": {
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "selected_in": "results/sft/selected_checkpoints.json (primary_es_initialization, step 98); the SFT initialization shared with the MargE runs"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "initial_archive": {
+    "ga_run": "f2_seed50494-n1000-g10-ga50494-init50494",
+    "sequences_sha256": "ce82345294174e9adf6657ff7fd660990eba3a17bceb1b16c4082186dd13001a",
+    "distinct_sequences": 1059,
+    "feasible_sequences": 618,
+    "historical_oracle": {
+      "oracle_calls_total": 10001,
+      "oracle_calls_unique": 1059,
+      "cache_hits": 8942
+    },
+    "use": "read-only: the cumulative archive at the start, the prompt pool of round 1 and the labels the oracle cache knows without a new evaluation. Best fitness 0.09375. The held-back sequences (validation_exclusions) stay in the archive with their labels and are never a training prompt, an elite seed or an eligibility neighbour.",
+    "excluded": [
+      "the development prompts (data/sft/.../eval_prompts.jsonl)",
+      "the confirmatory prompts (data/es/f2_seed50494-confirmatory-prompts-seeds3000000-n256-v1)",
+      "the fixed ES training prompts of M4A and M4B (data/es/f2_seed50494-prompts-seeds2000000-n256-v1)",
+      "every sequence and score of the earlier ES experiments, of the MargE runs and of the offline studies of them",
+      "every sequence, label and mean of M4D-V2, of its follow-up diagnostics and of the offline analyses of them (results/es/m4d-v2-*, m4d-v3-offline-v1)",
+      "every sequence, label and mean of M4D-V3, of the fixed-state diagnostics M4D-V4A and M4D-V4B and of their analyses",
+      "every output, label and result of the fixed validation of this experiment (scripts/es_v5_validation.py): the run reads the list of held-back sequences and nothing else of it"
+    ]
+  },
+  "validation_exclusions": {
+    "file": "data/es/m4d-v5-validation-v1/exclusions.json",
+    "sha256": "835693c43a7f67c5dcffe2ddfcdf02edd0b6cd60a2a964364d4966203c58aa66",
+    "sequences": 256
+  },
+  "parameterization": {
+    "name": "rank_scaling",
+    "dim": 192,
+    "map": "lora_B = lora_B_SFT * (1 + z), one coordinate per rank component, always relative to the immutable SFT adapter; lora_A and the base weights frozen",
+    "initial_coordinates": "zero"
+  },
+  "rounds": 5,
+  "perturbation": {
+    "distribution": "isotropic_gaussian",
+    "antithetic": true,
+    "sigma": 0.1566,
+    "directions": 32,
+    "decoding_replicates": 2,
+    "decoding": "sampled",
+    "common_random_numbers": "pairwise"
+  },
+  "update": {
+    "rule": "normalized_random_direction",
+    "gradient": "replicate_averaged_antithetic",
+    "applied": true,
+    "zero_gradient": "no_op",
+    "rms": 0.05,
+    "estimator": "D_i = J(z + sigma eps_i) - J(z - sigma eps_i), J the mean reward over the training prompts and decoding replicates (averaged before the difference); g = sum_i D_i eps_i / (2 sigma m)"
+  },
+  "training": {
+    "prompts": 64,
+    "candidates_per_prompt": 1,
+    "temperature": 0.6,
+    "reward": "mean_positive_improvement",
+    "reward_definition": "r(x, y) = max(0, f(y) - f(x)) if y parses and is feasible, else 0; J = the mean of r over all scheduled attempts of an evaluation",
+    "panel": {
+      "policy": "improvement_potential_nested",
+      "round_one": "uniform_initial_archive",
+      "prompts": 128,
+      "block": 64,
+      "quotas_per_block": {
+        "R": {
+          "eligible": 18,
+          "unrestricted": 6
+        },
+        "E": {
+          "eligible": 18,
+          "unrestricted": 6
+        },
+        "H": {
+          "eligible": 12,
+          "unrestricted": 4
+        }
+      },
+      "neighbours": "strictly_fitter_feasible_in_the_arm_archive",
+      "within": "exact_hamming_radius",
+      "radii": [
+        4,
+        8
+      ]
+    }
+  },
+  "mean_evaluation": {
+    "prompts": 128,
+    "candidates_per_prompt": 1,
+    "replicates": 4,
+    "temperature": 0.6,
+    "when": "before_and_after_update_same_seeds"
+  },
+  "refinement": {
+    "seeds": 64,
+    "seed_policy": "cumulative_diverse",
+    "samples": 16,
+    "temperatures": [
+      0.8,
+      1.0
+    ],
+    "greedy": true,
+    "continuation": "max_likelihood",
+    "score_batch": 64,
+    "depth": 4
+  },
+  "acquisition": {
+    "candidates": 2000,
+    "method": "priority"
+  },
+  "generation": {
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "float32"
+  },
+  "seed": {
+    "master": 2026121005,
+    "derivation": "seed_sequence_spawn_key",
+    "rule": "every seed is numpy.random.SeedSequence(master, spawn_key=(stream, round, index)).generate_state(1)[0], stream the position in the list below, rounds counted from 1; the population's and the mean's decoding seeds have the spawn keys of population_derivation and mean_derivation",
+    "population_derivation": "numpy.random.SeedSequence(master, spawn_key=(stream, round, direction, replicate, block)).generate_state(1)[0]",
+    "mean_derivation": "numpy.random.SeedSequence(master, spawn_key=(stream, round, replicate, block)).generate_state(1)[0]",
+    "streams": [
+      "selection",
+      "elite_selection",
+      "mean",
+      "population",
+      "elite",
+      "direction",
+      "cohort_selection",
+      "frozen_population",
+      "transfer",
+      "diverse_seed_selection",
+      "refinement_decoding",
+      "candidate_selection",
+      "pairwise_population",
+      "potential_selection",
+      "v5_population",
+      "v5_mean",
+      "v5_panel",
+      "random_update"
+    ],
+    "stream_use": {
+      "selection": "the ordered panel of round 1 (uniform over the feasible GA archive without the held-back sequences; the same in every arm)",
+      "elite_selection": "not used by this loop (a stream of M4D; kept so that shared streams give the same seeds)",
+      "mean": "not used by this loop",
+      "population": "not used by this loop",
+      "elite": "not used by this loop",
+      "direction": "one seed per perturbation direction and round: the arms share the direction bank (arm D's first 32 directions of a round are the 32 of the other arms)",
+      "cohort_selection": "not used by this loop",
+      "frozen_population": "not used by this loop",
+      "transfer": "not used by this loop",
+      "diverse_seed_selection": "elite seeds: priorities that break equal Hamming distances",
+      "refinement_decoding": "refinement: one seed per decoding mode and step",
+      "candidate_selection": "the seeded priority that chooses which distinct refinement candidates are scored",
+      "pairwise_population": "not used by this loop",
+      "potential_selection": "not used by this loop",
+      "v5_population": "decoding of the perturbed models: one seed per direction, decoding replicate and block of 64 prompts, shared by its two signs and by nothing else; the arm is not in the key, so two arms decode the same direction on the same block and replicate under the same random numbers (not used with greedy decoding)",
+      "v5_mean": "decoding of the mean: one seed per one-candidate replicate and block, the same before (phase A) and after (phase D) the update",
+      "v5_panel": "the ordered panel from round 2 on: the draws of each block of 64 (per cohort: eligible at each radius, eligible slots without potential, unrestricted; then the fallbacks)",
+      "random_update": "arm E: the direction of the round's step, independent of every other stream"
+    }
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "oracle": {
+    "budget": 56080,
+    "infeasible_reward": -1.0
+  },
+  "scheduled_generation_attempts": {
+    "per_round": {
+      "mean_before": 512,
+      "population": 8192,
+      "mean_after": 512,
+      "refinement": 8448
+    },
+    "per_round_total": 17664,
+    "run": 88320
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "run_with": [
+    "results/es/m4d-v5-arm-a-v1",
+    "results/es/m4d-v5-arm-b-v1",
+    "results/es/m4d-v5-arm-c-v1",
+    "results/es/m4d-v5-arm-d-v1"
+  ]
+}

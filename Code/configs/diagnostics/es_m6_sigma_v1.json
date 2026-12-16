@@ -1,0 +1,209 @@
+{
+  "name": "m6-sigma-v1",
+  "kind": "diagnostic",
+  "purpose": "M6-sigma (docs/ES_M6_SIGMA.md): does a larger Gaussian perturbation make the matched-centre covariance gradient of M6 more detectable? A fixed-state diagnostic at two states (E: the SFT adapter; M: the mean arm A of M5 committed after round 5), three perturbation scales (A 0.1566, B 0.20, C 0.30) on the same standardized directions and decoding seeds, with one centre evaluation per direction and decoding replicate shared by the three scales. No mean, covariance, archive or prompt panel is updated; nothing is committed.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-13"
+  },
+  "checkpoint": {
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "selected_in": "results/sft/selected_checkpoints.json (primary_es_initialization, step 98); the SFT initialization shared with the MargE runs"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "parameterization": {
+    "name": "rank_scaling",
+    "dim": 192,
+    "map": "lora_B = lora_B_SFT * (1 + z), one coordinate per rank component, always relative to the immutable SFT adapter; lora_A and the base weights frozen"
+  },
+  "sources": {
+    "m5_arm_a": {
+      "folder": "results/es/m5-adaptive-arm-a-v1",
+      "config_sha256": "4f7dba53bea2b87fb4922f56b831b63f2bb14a85df58348de551eab3f365a8a0",
+      "files": {
+        "checkpoint/rounds.json": "0e3825b4162c2eaa38f627e478fe3029d5e73f8139cc311f28d9289e14d1d10d",
+        "rounds/round_01/panel.json": "856b7e30dfaf34bf15655614f64240c739af81bd0678d98379f067e9da07e3cf",
+        "rounds/round_06/panel.json": "68d3c5361cb14d77567bf74094c5c4fa0ad5115c97f8f177be29f741f20bbfd4",
+        "archive.jsonl": "1bb67c02e7c462f6a4e2205e819fd7e9bfd61003cded40ed7334c0bfdfd1ae59"
+      }
+    },
+    "ga_run": "f2_seed50494-n1000-g10-ga50494-init50494",
+    "ga_sequences_sha256": "ce82345294174e9adf6657ff7fd660990eba3a17bceb1b16c4082186dd13001a"
+  },
+  "independent_of": {
+    "arms": [
+      {
+        "config": "configs/es/m5_adaptive_arm_a.json",
+        "sha256": "4f7dba53bea2b87fb4922f56b831b63f2bb14a85df58348de551eab3f365a8a0"
+      },
+      {
+        "config": "configs/es/m5_adaptive_arm_b.json",
+        "sha256": "b7c55104934d3e992e17839cebbf1629267e9836bd331b2c2e6f106af3986185"
+      },
+      {
+        "config": "configs/es/m5_adaptive_arm_c.json",
+        "sha256": "67f2cb96b77572b0f658474041bb3210923147def9fa59226bf503a7dd88b78a"
+      },
+      {
+        "config": "configs/es/m6_covariance_arm_a.json",
+        "sha256": "5403940065e04a227c06b0e5583f4b6c58a07aa1684474b9190ae3bf6d1d3a35"
+      },
+      {
+        "config": "configs/es/m6_covariance_arm_b.json",
+        "sha256": "1669dd5b831f466a8d06143d9c4b7086082341a615b76f348ad4e81a6574160f"
+      },
+      {
+        "config": "configs/es/m6_covariance_arm_c.json",
+        "sha256": "f0ab79752d43ac3d36fff377c7ebdadea71330a4f83457ca6ed4d4e33942d76b"
+      }
+    ],
+    "distributions": [
+      {
+        "config": "configs/es/m5_adaptive_distribution.json",
+        "sha256": "0c3cfef1ee369fa06d37269a42b87f23a7cd073dc99425d7d6b5d8a368df07fc"
+      },
+      {
+        "config": "configs/es/m6_covariance_distribution.json",
+        "sha256": "6e4e0bf391af6b51b9ba437821a6c5bbf66d5b8d0b0384dedbde616a7fbf9bc2"
+      }
+    ]
+  },
+  "inputs": {
+    "file": "configs/diagnostics/es_m6_sigma_v1_inputs.json",
+    "sha256": "3ce3178e53f6fccd015f73fee67487fbd1c400c9f54f71346527eb709cd7e881"
+  },
+  "seed": {
+    "master": 2026121371,
+    "rule": "numpy.random.SeedSequence(master, spawn_key=(stream, *key)).generate_state(1)[0], stream the position in seed.streams",
+    "streams": [
+      "direction",
+      "decoding",
+      "analysis"
+    ],
+    "stream_use": {
+      "direction": "(state, bank, index): the standardized direction of a unit, shared by the three scales",
+      "decoding": "(state, bank, index, replicate): the decoding seed of the centre and of both signs at every scale; neither the sign nor sigma is in the key",
+      "analysis": "(k): the permutations (0) and the bootstrap resamples (1) of the report"
+    }
+  },
+  "states": {
+    "E": {
+      "mean": {
+        "after_round": 0,
+        "what": "the SFT adapter, z = 0"
+      },
+      "panel": {
+        "round": 1,
+        "block": 0,
+        "prompts_sha256": "18fa6f5720d7e5d2d4a88bd61401540b5973a06d9e07f3bf2f7888b468f656f0",
+        "what": "the prompts the perturbed models of arm A of M5 were evaluated on in round 1: a uniform draw from the feasible GA archive"
+      }
+    },
+    "M": {
+      "mean": {
+        "after_round": 5,
+        "z_sha256": "6bbd2e22cfcab7ef",
+        "what": "the mean arm A of M5 committed after round 5"
+      },
+      "panel": {
+        "round": 6,
+        "block": 0,
+        "prompts_sha256": "7ea032906f0a2c2bfb8826d1074db54826a8cec0f7d64734bded0a84cf33521d",
+        "what": "the prompts the perturbed models of arm A of M5 were evaluated on in round 6, the round that started from this mean: drawn from the arm's archive with the improvement-potential quotas"
+      }
+    }
+  },
+  "design": {
+    "sigmas": [
+      0.1566,
+      0.2,
+      0.3
+    ],
+    "labels": [
+      "A",
+      "B",
+      "C"
+    ],
+    "reference_sigma": 0.1566,
+    "banks": 2,
+    "directions_per_bank": 32,
+    "prompts": 64,
+    "replicates": 4,
+    "temperature": 0.6,
+    "candidates_per_prompt": 1,
+    "reward": "mean_positive_improvement",
+    "reward_definition": "r(x, y) = max(0, f(y) - f(x)) if y parses and is feasible, else 0; J = the mean of r over the attempts of an evaluation",
+    "estimator": "K_i = (J_i+ + J_i-) / 2 - J_i0; g_l = sum_i (K_i - mean(K)) (eps_i^2 - 1) / (m - 1)",
+    "common_random_numbers": "pairwise, with the centre: one decoding seed per (state, bank, direction, replicate) for the centre and both signs at every scale; the same prompts in the same order in one batch in each of the seven evaluations",
+    "hypothetical_covariance_learning_rate": 100
+  },
+  "generation": {
+    "max_new_tokens": 80,
+    "batch_prompts": 64,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "float32"
+  },
+  "oracle": {
+    "infeasible_reward": -1.0,
+    "budget_per_state": 114688
+  },
+  "analysis": {
+    "replicate_counts": [
+      1,
+      2,
+      4
+    ],
+    "permutations": 1000,
+    "bootstrap_resamples": 2000,
+    "level": 0.95
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "scheduled_generation_attempts": {
+    "per_evaluation": 64,
+    "evaluations_per_direction_and_replicate": 7,
+    "units_per_state": 64,
+    "per_unit": 1792,
+    "per_state": {
+      "center": 16384,
+      "perturbed": 98304,
+      "total": 114688
+    },
+    "states": 2,
+    "total": 229376,
+    "three_separate_experiments_would_take": 294912
+  },
+  "out_dir": "results/es/m6-sigma-v1"
+}

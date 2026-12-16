@@ -1,0 +1,325 @@
+{
+  "name": "product-svd-single-update-v1",
+  "kind": "diagnostic",
+  "version": 1,
+  "purpose": "ProductSVD, Phase 6B to 6D (docs/LLOME_PRODUCT_SVD_PHASE6_INSTRUCTIONS.md, docs/ES_PRODUCT_SVD.md): single-update learning validation. Does one step along the gradient estimate of the reward-signal calibration improve the unperturbed policy on held-out prompts, and more than reward-independent steps of the same effective-weight size? Five conditions (rank scaling at q 0.15 and 0.30, additive ProductSVD at 0.30, multiplicative ProductSVD at 0.15 and 0.30); per condition a guided and a reversed step and four permuted-reward steps, per search space four ambient random steps, and the unchanged SFT model: 43 policies, each evaluated once on 128 held-out GA-archive prompts at temperatures 0.6 and 0.8 (4 decoding replicates, 4 responses) under common random numbers. One anchor (the SFT adapter, z = 0); no archive evolves, no policy receives more than one update, nothing is trained, no perturbation population is generated.",
+  "approval": {
+    "approved": true,
+    "date": "2026-12-11"
+  },
+  "instance_id": "88085dad2b81cf74",
+  "checkpoint": {
+    "label": "160m-step98",
+    "base_model": "EleutherAI/pythia-160m",
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "run": "pilot-r16-lr1e-4-seed0",
+    "weights": "adapter_final",
+    "sha256": "dac52a01c253b7167fe12914948a1a505310be01988658508b814cc50139171e",
+    "modules": 12,
+    "rank": 16,
+    "lora_alpha": 32,
+    "basis": {
+      "file": "data/es/product-svd-basis-v1/160m-step98.json",
+      "sha256": "781415db4ded8dca7c004f4c23b94bb5452054dd4150a19614eded47134edad2"
+    },
+    "selected_in": "results/sft/selected_checkpoints.json, checkpoints.primary_es_initialization: the SFT adapter every ES experiment starts from"
+  },
+  "ga": {
+    "run": "f2_seed50494-n1000-g10-ga50494-init50494",
+    "sequences_sha256": "ce82345294174e9adf6657ff7fd660990eba3a17bceb1b16c4082186dd13001a"
+  },
+  "source": {
+    "config": "configs/diagnostics/product_svd_reward_signal_v1.json",
+    "config_sha256": "df02e3ad9e5c54eac9238addb8b813593423243cc4520761b503388afb2ebf8c",
+    "folder": "results/es/product-svd-reward-signal-v1",
+    "run_sha256": "d8b7b1cc7ab8a17e11bf679ebdd7d36e929a2c69014c0fa3772794405c752d86"
+  },
+  "exclusions": [
+    {
+      "file": "data/es/m4d-v5-validation-v1/exclusions.json",
+      "sha256": "835693c43a7f67c5dcffe2ddfcdf02edd0b6cd60a2a964364d4966203c58aa66",
+      "sequences_at": [
+        [
+          "sequences"
+        ]
+      ]
+    },
+    {
+      "file": "configs/diagnostics/es_v4b_sampling_v1_inputs.json",
+      "sha256": "2200be137aca1a6faa139637bf1215a872e9b8012444bad2a5c399b476cc4abc",
+      "sequences_at": [
+        [
+          "states",
+          "E",
+          "confirmation",
+          "sequences"
+        ],
+        [
+          "states",
+          "M",
+          "confirmation",
+          "sequences"
+        ]
+      ]
+    },
+    {
+      "file": "configs/diagnostics/product_svd_calibration_v1_inputs.json",
+      "sha256": "2dd5b9387e969c3ea8716c9e1e1b5931e093c5f0346ca30aaca6696b9a14b717",
+      "sequences_at": [
+        [
+          "panel",
+          "sequences"
+        ]
+      ]
+    }
+  ],
+  "audit": [
+    {
+      "name": "Phase 5 prompt blocks (the gradients' training prompts)",
+      "file": "configs/diagnostics/product_svd_calibration_v1_inputs.json",
+      "sequences_at": [
+        [
+          "panel",
+          "sequences"
+        ]
+      ]
+    },
+    {
+      "name": "M4D-V5 validation panels (held back)",
+      "file": "data/es/m4d-v5-validation-v1/exclusions.json",
+      "sequences_at": [
+        [
+          "sequences"
+        ]
+      ]
+    },
+    {
+      "name": "M4D-V4B confirmation panels (reserved, unused)",
+      "file": "configs/diagnostics/es_v4b_sampling_v1_inputs.json",
+      "sequences_at": [
+        [
+          "states",
+          "E",
+          "confirmation",
+          "sequences"
+        ],
+        [
+          "states",
+          "M",
+          "confirmation",
+          "sequences"
+        ]
+      ]
+    },
+    {
+      "name": "M4D-V4B training and screening panels",
+      "file": "configs/diagnostics/es_v4b_sampling_v1_inputs.json",
+      "sequences_at": [
+        [
+          "states",
+          "E",
+          "training",
+          "sequences"
+        ],
+        [
+          "states",
+          "E",
+          "screening",
+          "sequences"
+        ],
+        [
+          "states",
+          "M",
+          "training",
+          "sequences"
+        ],
+        [
+          "states",
+          "M",
+          "screening",
+          "sequences"
+        ]
+      ]
+    },
+    {
+      "name": "M4D-V4A panels (training, G, L, elite seeds)",
+      "file": "configs/diagnostics/es_v4a_fixed_state_v1_inputs.json",
+      "sequences_at": [
+        [
+          "training",
+          "sequences"
+        ],
+        [
+          "panel_g",
+          "sequences"
+        ],
+        [
+          "panel_l",
+          "sequences"
+        ],
+        [
+          "elite",
+          "sequences"
+        ]
+      ]
+    },
+    {
+      "name": "SFT training pairs: inputs",
+      "file": "data/sft/f2_seed50494-n1000-g10-ga50494-init50494-v1/train.jsonl",
+      "jsonl_field": "input"
+    },
+    {
+      "name": "SFT training pairs: targets",
+      "file": "data/sft/f2_seed50494-n1000-g10-ga50494-init50494-v1/train.jsonl",
+      "jsonl_field": "target"
+    },
+    {
+      "name": "SFT validation pairs: inputs",
+      "file": "data/sft/f2_seed50494-n1000-g10-ga50494-init50494-v1/val.jsonl",
+      "jsonl_field": "input"
+    },
+    {
+      "name": "SFT validation pairs: targets",
+      "file": "data/sft/f2_seed50494-n1000-g10-ga50494-init50494-v1/val.jsonl",
+      "jsonl_field": "target"
+    },
+    {
+      "name": "SFT development prompts",
+      "file": "data/sft/f2_seed50494-n1000-g10-ga50494-init50494-v1/eval_prompts.jsonl",
+      "jsonl_field": "sequence"
+    },
+    {
+      "name": "ES training prompts (M4A, M4B)",
+      "file": "data/es/f2_seed50494-prompts-seeds2000000-n256-v1/prompts.jsonl",
+      "jsonl_field": "sequence"
+    },
+    {
+      "name": "Confirmatory prompts (reserved)",
+      "file": "data/es/f2_seed50494-confirmatory-prompts-seeds3000000-n256-v1/prompts.jsonl",
+      "jsonl_field": "sequence"
+    }
+  ],
+  "panel": {
+    "source": "held_out",
+    "prompts": 128,
+    "strata": [
+      0.03125,
+      0.046875
+    ],
+    "radii": [
+      4,
+      8
+    ]
+  },
+  "inputs": {
+    "file": "configs/diagnostics/product_svd_single_update_v1_inputs.json",
+    "sha256": "221e12bb3b09c5779da6183cbd1219ce13a68589c0c465c37922219cd8fa974e"
+  },
+  "seed": {
+    "master": 2026121202,
+    "rule": "numpy.random.SeedSequence(master, spawn_key=(stream, *key)).generate_state(1)[0], stream the position in seed.streams",
+    "streams": [
+      "panel",
+      "ambient",
+      "permutation",
+      "decoding"
+    ]
+  },
+  "conditions": [
+    {
+      "arm": "rank_scaling",
+      "q": 0.15
+    },
+    {
+      "arm": "rank_scaling",
+      "q": 0.3
+    },
+    {
+      "arm": "product_svd_additive",
+      "q": 0.3
+    },
+    {
+      "arm": "product_svd_multiplicative",
+      "q": 0.15
+    },
+    {
+      "arm": "product_svd_multiplicative",
+      "q": 0.3
+    }
+  ],
+  "update": {
+    "effective_displacement": 0.05,
+    "ambient_per_arm": 4,
+    "permuted_per_condition": 4
+  },
+  "temperatures": [
+    0.6,
+    0.8
+  ],
+  "primary_temperature": 0.8,
+  "replicates": 4,
+  "responses": 4,
+  "generation": {
+    "batch_prompts": 64,
+    "max_new_tokens": 80,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "float32"
+  },
+  "rewards": {
+    "primary": "mean_positive_improvement"
+  },
+  "oracle": {
+    "infeasible_reward": -1.0,
+    "budget_primary": 176128,
+    "budget_secondary": 172032
+  },
+  "behaviour_matching": {
+    "prefixes": 128,
+    "chunk_prompts": 64,
+    "ratio": 2.0,
+    "max_effective_displacement": 0.1,
+    "tolerance": 0.02,
+    "max_steps": 8
+  },
+  "analysis": {
+    "bootstrap_resamples": 10000,
+    "seed": 2026121204
+  },
+  "numerics": {
+    "deterministic_algorithms": true,
+    "disable_tf32": true
+  },
+  "manifest": {
+    "device": "NVIDIA GeForce RTX 4090",
+    "packages": {
+      "torch": "2.8.0+cu129",
+      "transformers": "4.57.6",
+      "peft": "0.22.0",
+      "numpy": "2.5.4"
+    },
+    "numerics": {
+      "model_precision": "float32",
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "log_softmax_precision": "float64",
+      "autocast": false,
+      "cuda_matmul_allow_tf32": false,
+      "cudnn_allow_tf32": false,
+      "float32_matmul_precision": "highest",
+      "likelihood_attention_kernel": "math",
+      "deterministic_algorithms": true,
+      "cublas_workspace_config": ":4096:8",
+      "dropout_modules_active": 0,
+      "model_in_training_mode": false
+    }
+  },
+  "scheduled_generation_attempts": {
+    "policies": 43,
+    "per_policy": 4096,
+    "primary": 176128,
+    "secondary_at_most": 172032
+  },
+  "out_dir": "results/es/product-svd-single-update-v1"
+}
